@@ -395,3 +395,11 @@ A feature is done only when:
 - [x] Fix the bundle's spec path.
 - [x] Rerun every expectation file with the released v0.16.1 on the maintainer's machine (2026-11-29): see the commit.
 - [ ] Action smoke test of `command: run` with a `spec` input: not written.
+
+## ClearSignal v0.17.0
+
+Scenario runs that send nothing are no longer a pass, and failed requests are explained.
+
+- [x] Pin CI and the Action smoke test to `v0.17.0`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.17.0 on the maintainer's machine (2026-11-30).
+- [ ] Expectations for what 0.17.0 changed (nothing-checked runs, the run JSON header, the explanations): not written.
