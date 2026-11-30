@@ -403,3 +403,12 @@ Scenario runs that send nothing are no longer a pass, and failed requests are ex
 - [x] Pin CI and the Action smoke test to `v0.17.0`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.17.0 on the maintainer's machine (2026-11-30).
 - [ ] Expectations for what 0.17.0 changed (nothing-checked runs, the run JSON header, the explanations): not written.
+
+## ClearSignal v0.18.0
+
+A request that uses an unset `${NAME}` is no longer sent, and what `conform --setup` extracts is used as received (security).
+
+- [x] Pin CI and the Action smoke test to `v0.18.0`.
+- [x] `run-005` expects the refused request (CS-RUN-036).
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.18.0 on the maintainer's machine (2026-11-30).
+- [ ] An expectation for the setup extraction (CS-RUN-037): not written.
