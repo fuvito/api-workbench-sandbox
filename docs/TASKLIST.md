@@ -412,3 +412,11 @@ A request that uses an unset `${NAME}` is no longer sent, and what `conform --se
 - [x] `run-005` expects the refused request (CS-RUN-036).
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.18.0 on the maintainer's machine (2026-11-30).
 - [ ] An expectation for the setup extraction (CS-RUN-037): not written.
+
+## ClearSignal v0.19.0
+
+A run without a spec says so, and `validate` fails a scenario whose spec file is missing.
+
+- [x] Pin CI and the Action smoke test to `v0.19.0`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.19.0 on the maintainer's machine (2026-11-30).
+- [ ] Expectations for the no-spec line and the stricter `validate`: not written.
