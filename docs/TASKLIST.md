@@ -386,3 +386,12 @@ A feature is done only when:
 - [x] Pin CI and the Action smoke test to `v0.16.0`.
 - [x] Rerun every expectation file with the released v0.16.0 on the maintainer's machine (2026-11-29): see the commit.
 - [ ] Expectations for what 0.16.0 changed (the JSON report header, nothing-checked in report files): not written.
+
+## ClearSignal v0.16.1
+
+`run` and `bundle run` now refuse a spec they cannot load. This found `clrsig/bundles/ok-smoke.yaml` naming a spec that did not exist, so its responses had not been checked.
+
+- [x] Pin CI and the Action smoke test to `v0.16.1`.
+- [x] Fix the bundle's spec path.
+- [x] Rerun every expectation file with the released v0.16.1 on the maintainer's machine (2026-11-29): see the commit.
+- [ ] Action smoke test of `command: run` with a `spec` input: not written.
