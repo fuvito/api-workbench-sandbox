@@ -1,5 +1,5 @@
 schemaVersion: "1"
-# DELIBERATELY BROKEN: refers to a process variable that is not set (CS-RUN-005, a warning).
+# DELIBERATELY BROKEN: refers to a process variable that is not set (CS-RUN-005, and CS-RUN-036: a request that uses it is not sent).
 # Never set CLRSIG_UNSET_FIXTURE_VAR when running this case.
 name: conform-fail-unset-var
 variables:

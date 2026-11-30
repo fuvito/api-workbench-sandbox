@@ -99,7 +99,7 @@ Generated from `expectations/conform-fail.yaml` by `uv run python scripts/check_
 | `large-binary-over-the-cap` | none | 0 |  (51 MB: cut off, still a pass because binary bodies are not compared) |
 | `large-json-near-the-cap` | none | 0 |  |
 | `large-json-over-the-cap` | CS-RESP-013 | 1 | larger than the 50 MB Clear Signal reads (valid JSON over the 50 MB read limit is reported as too large, not as a syntax error) |
-| `run-005-unset-environment-variable` | CS-RUN-005 | 0 | environment variable CLRSIG_UNSET_FIXTURE_VAR is not set |
+| `run-005-unset-environment-variable` | CS-RUN-036 | 1 | environment variable CLRSIG_UNSET_FIXTURE_VAR is not set, and the request uses |
 | `run-007-bad-function-in-a-scenario-variable` | CS-RUN-007 | 2 | variable "broken".*unknown function \$noSuchFunction |
 | `run-001b-missing-value-in-a-scenario` | CS-RUN-001 | 1 | (?s)FAIL\s+missing value\s+error: not sent: no value for \{\{nothing\}\}.*PASS\s+good step |
 | `nc-004-validate-spec-off` | none | 1 | (?s)PASS\s+validation off\s+404.*FAIL\s+ghost checked.*declares only 200.*spec validation is turned off for this step: 1 |

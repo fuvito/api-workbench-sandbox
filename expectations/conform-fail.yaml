@@ -283,14 +283,14 @@ runs:
     exit: 1
     finding: { kind: body-too-large, check: CS-RESP-013, message: 'larger than the 50 MB Clear Signal reads' }
 
-  # CS-RUN-005: an unset ${NAME} in the environment file is only a warning; the exit code is unchanged.
+  # CS-RUN-005 and CS-RUN-036: an unset ${NAME} is warned about, and a request that uses it is not sent.
   - name: run-005-unset-environment-variable
-    check: CS-RUN-005
+    check: CS-RUN-036
     unset: [CLRSIG_UNSET_FIXTURE_VAR]
     args: [conform, "{spec}", -b, "{fbase}", --env, "{root}/clrsig/environments/conform-fail-unset-var.yaml", --paths, "/strict/no-auth", --format, json]
-    exit: 0
-    passed: true
-    output: 'environment variable CLRSIG_UNSET_FIXTURE_VAR is not set'
+    exit: 1
+    passed: false
+    output: 'environment variable CLRSIG_UNSET_FIXTURE_VAR is not set, and the request uses'
 
   # CS-RUN-007, the other half: a bad function in the scenario's own `variables:` means the scenario
   # cannot start (exit 2, nothing sent), unlike a bad function in a step (run-002b).
