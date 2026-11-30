@@ -1,6 +1,6 @@
-# Contract and conformance testing: the problems, how clrsig finds them, and how to explain them
+# Contract Validation and Spec Conformance: the problems, how clrsig finds them, and how to explain them
 
-Written 2026-11-22 for developers, in plain language. Every example is a real fixture in this repository, and the `clrsig` results are for **clrsig v0.13.4**: the expected outcomes in `expectations/*.yaml` were rerun with it on 2026-11-25.
+Written 2026-11-22 for developers, in plain language. Every example is a real fixture in this repository, and the `clrsig` results are for **clrsig v0.13.4**: the expected outcomes in `expectations/*.yaml` were rerun with it on 2026-11-25. The two terms were updated on 2026-11-30; most problems below are found against a spec, so they concern **Spec Conformance**.
 
 **How this guide is organized**
 
@@ -20,8 +20,8 @@ Problem numbers (`P01`, `P02`, ...) are the same in Part 1 and Part 2, so you ca
 ### The words you need
 
 - **OpenAPI spec** (also "the spec", "the contract"): a YAML or JSON file that says what an API does: which URLs exist, what you send, what comes back (status codes, headers, JSON shape). It is a promise from the API to the people who call it.
-- **Contract testing**: checking that **what the server really sends back** matches **what the spec promised**. Example: the spec says `id` is a number; the server sends `"id": "abc"`. That is a contract failure. The server and the spec disagree about the response.
-- **Conformance testing**: a wider check that **the whole API behaves like its spec says**: the routes exist, the right requests are accepted, bad requests are refused, errors look right, it stays fast enough. The tool sends requests made from the spec and judges the answers.
+- **Contract Validation**: checking that a working agreement is still kept. If you **use** endpoints (also somebody else's): can you still use them as before? If you **serve** them: will your change break a consumer? **A spec is not required** (it helps). You write what you rely on as scenarios and run them against a test server. Without a spec, only what the scenarios assert is checked.
+- **Spec Conformance**: checking that an API behaves as its spec says, with no drift, whether you serve it or use it. It needs a spec. It covers each answer compared with the spec (a **response check**: the spec says `id` is a number, the server sends `"id": "abc"`) and the whole API: the routes exist, the right requests are accepted, bad requests are refused.
 - **Negative probe**: a request that is *wrong on purpose* (a missing field, a wrong type, no password). A good server must refuse it with a `4xx`. If the server says `200`, it is too lenient.
 - **Scenario**: a short script of several requests in a row (log in, create an order, read it back) with checks after each step. Needed when a problem only shows across several calls.
 - **Baseline**: a saved list of "known problems", so a run only fails on **new** ones. Useful when you cannot fix everything today.
@@ -625,14 +625,14 @@ This part is for you, the person making the videos with Google NotebookLM. It sa
 
 ### 3.1 Goal and audience
 
-- **Goal:** a developer who has never done contract or conformance testing can, after the series, (1) name the common problems, (2) say which clrsig command finds each one, and (3) put the checks into CI.
+- **Goal:** a developer who has never done Contract Validation or Spec Conformance can, after the series, (1) name the common problems, (2) say which clrsig command finds each one, and (3) put the checks into CI.
 - **Audience:** working developers (backend, frontend, mobile) with little testing background. They know HTTP, JSON and status codes. They may not know OpenAPI well, so the series explains it once in the first episode and then uses it.
 - **Tone:** friendly, concrete, no jargon without a one-line explanation. Short sentences. "The server said X, the spec said Y" is the core story of almost every episode.
 - **Length:** 5 to 8 minutes per episode. One idea per episode. Total series: 14 episodes, about 100 minutes.
 
 ### 3.2 Set up NotebookLM
 
-1. **Create one notebook** called "Contract and conformance testing with clrsig".
+1. **Create one notebook** called "Contract Validation and Spec Conformance with clrsig".
 2. **Add sources.** NotebookLM works best with several focused sources, not one giant file. Add:
    - this guide, **split into one source per episode** (see 3.7 for how to split);
    - `docs/clrsig-gaps.md` (what clrsig cannot do);
@@ -661,11 +661,11 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 
 #### Episode 0. The idea: a promise and a check (6 min)
 - **Goal:** explain contract, conformance, and clrsig in plain words. **Problems:** none yet (Part 0). **Sources:** Part 0, README.
-- **Key sentences:** "The spec is a promise. Contract testing checks the promise against what the server really sends. Conformance testing checks that the whole API behaves like the spec says." "clrsig builds requests from the spec, sends them, and compares every answer."
+- **Key sentences:** "Contract Validation asks: does what we rely on still work? It needs no spec. Spec Conformance asks: does the API behave as its spec says?" "clrsig builds requests from the spec, sends them, and compares every answer."
 - **Demo:** start the practice server (`docker run --rm -p 8080:8080 api-workbench-sandbox`), run `clrsig conform specs/ok.yaml -b http://localhost:8080/ok --env clrsig/environments/ok.yaml`: all green (65 operations). Then run one failing fixture to show the difference: `clrsig conform specs/contract-fail.yaml -b http://localhost:8080/contract-fail --paths /cases/resp-005-missing-required-field`.
 - **Analogy:** a restaurant menu (the spec) and the plate that arrives (the response). A food inspector compares them.
 - **Limits to say:** a green run only means "nothing wrong in what was checked".
-- **Recap questions:** What is the difference between contract and conformance testing? What does the exit code `1` mean? Where do the practice fixtures live?
+- **Recap questions:** What is the difference between Contract Validation and Spec Conformance? What does the exit code `1` mean? Where do the practice fixtures live?
 
 #### Episode 1. The envelope: status, Content-Type and headers (7 min)
 - **Problems:** P01 to P04. **Sources:** Part 1 group A (first half), Part 2 same, `docs/contract-fail-cases.md`.
@@ -784,8 +784,8 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 |---|---|
 | OpenAPI spec | A file that describes an API: its URLs, requests and responses. |
 | Contract | The promise in the spec about what the API sends and accepts. |
-| Contract testing | Checking that real answers match the promise. |
-| Conformance testing | Checking that the whole API behaves like the spec says. |
+| Contract Validation | Checking that what you rely on still works; no spec needed. |
+| Spec Conformance | Checking that the API behaves as its spec says. |
 | Operation | One method on one path, for example `GET /orders/{id}`. |
 | Schema | The shape of JSON: fields, types, rules. |
 | Required / optional | Must be there / may be missing. |
@@ -812,7 +812,7 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 
 **Series instructions** (paste into the customize box of every Video or Audio Overview):
 
-> You are explaining API contract testing and conformance testing to working developers who have little testing background. Use simple, concrete language and short sentences. Explain each technical word once. Start with a short everyday story, then show the problem, why it hurts, and how the tool `clrsig` finds it. Use only facts that are in the selected sources. Quote the real `clrsig` output lines and the real fixture names (for example `/contract-fail/cases/resp-005-missing-required-field`). Do not invent commands, flags, check IDs or results. Say that results are for clrsig v0.11.0. End with the limits: what the tool does not see in this topic. End with three recap questions. Keep a friendly, calm tone. Do not read tables aloud; say the one point that matters.
+> You are explaining API Contract Validation and Spec Conformance to working developers who have little testing background. Use simple, concrete language and short sentences. Explain each technical word once. Start with a short everyday story, then show the problem, why it hurts, and how the tool `clrsig` finds it. Use only facts that are in the selected sources. Quote the real `clrsig` output lines and the real fixture names (for example `/contract-fail/cases/resp-005-missing-required-field`). Do not invent commands, flags, check IDs or results. Say that results are for clrsig v0.11.0. End with the limits: what the tool does not see in this topic. End with three recap questions. Keep a friendly, calm tone. Do not read tables aloud; say the one point that matters.
 
 **Episode focus** (add one line after the series instructions, taken from the episode card), for example:
 

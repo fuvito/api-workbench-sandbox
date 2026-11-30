@@ -7,7 +7,7 @@
 
 ## 1. Product summary
 
-Build one small, independent server that exposes several OpenAPI-described REST APIs from one running program. ClearSignal uses these APIs to exercise API Contract Validation and Spec Conformance Testing repeatedly, both manually and in CI.
+Build one small, independent server that exposes several OpenAPI-described REST APIs from one running program. ClearSignal uses these APIs to exercise Contract Validation and Spec Conformance repeatedly, both manually and in CI.
 
 This is a test fixture, not a general-purpose mock-server product.
 

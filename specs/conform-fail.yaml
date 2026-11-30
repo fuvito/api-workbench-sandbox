@@ -3,7 +3,7 @@ info:
   title: conform-fail API
   version: 1.0.0
   description: >
-    Request, probe, run and behavior failures for ClearSignal's Spec Conformance Testing.
+    Request, probe, run and behavior failures for ClearSignal's Spec Conformance.
     Unlike contract-fail, the responses here are mostly fine; what is wrong is the server's
     behavior as a whole or the run itself. Every operation declares the CORRECT behavior.
     The expected ClearSignal outcome of each case is recorded in expectations/conform-fail.yaml.
