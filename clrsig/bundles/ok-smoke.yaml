@@ -1,7 +1,7 @@
 schemaVersion: "1"
 title: ok smoke bundle
 description: One environment, one reusable request and one scenario against the ok family.
-specFile: specs/ok.yaml
+specFile: ../../specs/ok.yaml
 environments:
   - name: local
     variables:
