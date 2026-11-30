@@ -378,3 +378,11 @@ A feature is done only when:
 - [ ] CI (container) with v0.15.0: not checked.
 - [ ] Run the "Action smoke test" workflow with v0.15.0.
 - [ ] Expectations for the rest of what 0.15.0 changed (unknown keys, doubtful probes, response-time rules by tag or operation): not written.
+
+## ClearSignal v0.16.0
+
+0.16.0 fixes results that looked better than they were (MCP `run_scenario`, conformance runs that checked nothing). No fixture or expectation had to change.
+
+- [x] Pin CI and the Action smoke test to `v0.16.0`.
+- [x] Rerun every expectation file with the released v0.16.0 on the maintainer's machine (2026-11-29): see the commit.
+- [ ] Expectations for what 0.16.0 changed (the JSON report header, nothing-checked in report files): not written.
