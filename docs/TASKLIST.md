@@ -428,3 +428,11 @@ Through `clrsig mcp`, `run_scenario` sends writes only when allowed. `clrsig run
 - [x] Pin CI and the Action smoke test to `v0.20.0`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.20.0 on the maintainer's machine (2026-11-30).
 - [ ] The sandbox runs nothing through `clrsig mcp`, so it does not test this change.
+
+## ClearSignal v0.20.1
+
+A security fix in what `clrsig mcp` may attach. `clrsig run` and `conform` are unchanged.
+
+- [x] Pin CI and the Action smoke test to `v0.20.1`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.20.1 on the maintainer's machine (2026-11-30).
+- [ ] The sandbox runs nothing through `clrsig mcp`, so it does not test this fix.
