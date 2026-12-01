@@ -444,3 +444,11 @@ Fixes in the desktop app (the environment of a scenario run, the Run Log) and in
 - [x] Pin CI and the Action smoke test to `v0.20.2`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.20.2 on the maintainer's machine (2026-11-30).
 - [ ] The sandbox runs neither the desktop app nor `clrsig mcp`, so it does not test these fixes.
+
+## ClearSignal v0.21.0
+
+The desktop app keeps a scenario result for each environment. No `clrsig` command changed.
+
+- [x] Pin CI and the Action smoke test to `v0.21.0`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.21.0 on the maintainer's machine (2026-11-30).
+- [ ] The sandbox does not run the desktop app, so it does not test this change.
