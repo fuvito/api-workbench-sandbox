@@ -436,3 +436,11 @@ A security fix in what `clrsig mcp` may attach. `clrsig run` and `conform` are u
 - [x] Pin CI and the Action smoke test to `v0.20.1`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.20.1 on the maintainer's machine (2026-11-30).
 - [ ] The sandbox runs nothing through `clrsig mcp`, so it does not test this fix.
+
+## ClearSignal v0.20.2
+
+Fixes in the desktop app (the environment of a scenario run, the Run Log) and in `clrsig mcp` protocol basics.
+
+- [x] Pin CI and the Action smoke test to `v0.20.2`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.20.2 on the maintainer's machine (2026-11-30).
+- [ ] The sandbox runs neither the desktop app nor `clrsig mcp`, so it does not test these fixes.
