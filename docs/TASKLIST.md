@@ -471,3 +471,10 @@ The desktop app's CLI Command Builder now covers every `clrsig` command, the Tip
 - [ ] The sandbox does not run the desktop app, so it does not test the builder, the tips or the theme.
 
 Follow-up, 2026-12-02: the first sandbox CI run on Linux with the released `v0.23.0` passed (`pytest` and `expectations (clrsig released)`, run `46837899085`), `conform-fail` included. The line above that asked for it is satisfied; the `seeded-jitter-repeats` mismatch seen on the Windows host did not appear there.
+
+## ClearSignal v0.24.0-rc.1 and v0.24.0-rc.2 (pre-releases)
+
+The release gains Linux packages (a `.deb` and a `.tar.gz` for the desktop app). No `clrsig` command changed, and the expectation files do not test the desktop app or its packages.
+
+- [x] The pin stays at `v0.23.0` (CI and the Action smoke test): a pre-release is not what the expectations are written for, and the tag with a hyphen is not `latest`.
+- [ ] Pin to `v0.24.0` when the stable release follows, after the same checks as for 0.23.0 (the expectation files and 60 fuzzed specs before the tag, the Linux CI run with the released binary after).
