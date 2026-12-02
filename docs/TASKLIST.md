@@ -452,3 +452,11 @@ The desktop app keeps a scenario result for each environment. No `clrsig` comman
 - [x] Pin CI and the Action smoke test to `v0.21.0`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with the released v0.21.0 on the maintainer's machine (2026-11-30).
 - [ ] The sandbox does not run the desktop app, so it does not test this change.
+
+## ClearSignal v0.22.0
+
+The desktop app gains a tips window at start, a first-steps section on the Workspace page, a left bar with names and readable text in the light theme. No `clrsig` command changed.
+
+- [x] Pin CI and the Action smoke test to `v0.22.0`.
+- [x] Rerun every expectation file, and 60 fuzzed specs, with `clrsig` built from the `v0.22.0` tag on the maintainer's machine (2026-12-01), against a sandbox server that was already running. This ran after the tag was pushed, not before.
+- [ ] The sandbox does not run the desktop app, so it does not test these changes.
