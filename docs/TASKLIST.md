@@ -460,3 +460,12 @@ The desktop app gains a tips window at start, a first-steps section on the Works
 - [x] Pin CI and the Action smoke test to `v0.22.0`.
 - [x] Rerun every expectation file, and 60 fuzzed specs, with `clrsig` built from the `v0.22.0` tag on the maintainer's machine (2026-12-01), against a sandbox server that was already running. This ran after the tag was pushed, not before.
 - [ ] The sandbox does not run the desktop app, so it does not test these changes.
+
+## ClearSignal v0.23.0
+
+The desktop app's CLI Command Builder now covers every `clrsig` command, the Tips window opens when a workspace opens, and the first-run theme is light. No `clrsig` command changed.
+
+- [x] Pin CI and the Action smoke test to `v0.23.0`.
+- [x] Rerun the expectation files and 60 fuzzed specs on the maintainer's machine (Windows, 2026-12-02), **before** the tag, with `clrsig` built from `main` at the commit the tag was made from (`b872d76`; the tag is two documentation commits later), against a sandbox server that was already running. `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff` and the fuzz run came out as expected. `conform-fail` had one mismatch, `seeded-jitter-repeats`, in three runs (a different pattern each time) and also with `clrsig` built from the `v0.22.0` tag: timing on a Windows host (see `CLAUDE.md`: timing expectations are verified in the Docker container). It was not run with the released binary on that machine.
+- [ ] The first sandbox CI run on Linux with the released `v0.23.0` is the check for the line above; if it is red, this entry is wrong.
+- [ ] The sandbox does not run the desktop app, so it does not test the builder, the tips or the theme.
