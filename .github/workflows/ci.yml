@@ -5,12 +5,12 @@ name: CI
 #   clrsig     did a ClearSignal change break an expectation?     (nightly, against api-workbench@main)
 # Both run the same expectation files; they differ only in which clrsig they use.
 
+# Automatic runs are off (2026-12-02): there are no users yet, and waiting for a macOS runner turned
+# green changes red. This workflow starts only when asked:  gh workflow run "CI" --ref main
+# Before a release run the full local check (python scripts/test_changed.py --all) and start this
+# workflow once. To turn automatic runs back on, restore the triggers (backlog B-210).
+# It used to run on every push and pull request, and nightly against api-workbench@main.
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "17 3 * * *"   # nightly: clrsig built from api-workbench@main
   workflow_dispatch:
     inputs:
       clrsig:
