@@ -490,3 +490,12 @@ The release adds Linux packages for the desktop app (a `.deb` and a `.tar.gz`), 
 - [ ] The sandbox does not run the desktop app, so it does not test the packages, the left bar or the other app changes.
 
 Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.24.0`, started by hand (run `46935396915`, `pytest` and `expectations (clrsig released)`), passed. The line above that asked for it is satisfied: the pin and the three changed expectations hold on Linux as well as on the maintainer's Windows computer.
+
+## ClearSignal v0.25.0
+
+The release adds a setting for which sections the desktop app's left bar lists and arranges Settings in groups. No `clrsig` command changed.
+
+- [x] Pin CI and the Action smoke test to `v0.25.0`.
+- [x] With the **released** Windows `clrsig` v0.25.0 (its checksum checked against the published one) on the maintainer's computer, 2026-12-02: `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff`, `conform-fail` and 60 fuzzed specs came out as expected.
+- [ ] CI starts only when asked (`gh workflow run CI -R fuvito/api-workbench-sandbox`). The Linux run with the released binary has not been started yet; this line stays open until it is.
+- [ ] The sandbox does not run the desktop app, so it does not test the left-bar setting or the Settings groups.
