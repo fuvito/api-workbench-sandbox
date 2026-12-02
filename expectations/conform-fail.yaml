@@ -226,7 +226,7 @@ runs:
     check: CS-RUN-004
     args: [conform, "{root}/clrsig/fixtures/does-not-exist.yaml", -b, "{base}"]
     exit: 2
-    output: 'reading spec: open '
+    output: 'spec file not found: '
   - name: run-004d-spec-url-returns-404
     check: CS-RUN-004
     args: [conform, "{base}/conform-fail/nope.yaml"]
@@ -528,7 +528,7 @@ drift:
     - { name: drift-1-has-one-new-violation, drift: 1, mode: use, file: zero, exit: 1, check: CS-RUN-006, output: 'Baseline: 3 known, 1 new, 0 fixed', new: ['GET /drift/report'] }
     - { name: record-a-baseline-at-drift-1, drift: 1, mode: write, file: one, exit: 0, output: 'Baseline written: \d+ violations recorded' }
     - { name: drift-0-fixes-one-violation, drift: 0, mode: use, file: one, exit: 0, output: 'Baseline: 3 known, 0 new, 1 fixed', fixed: ['GET /drift/report'] }
-    - { name: a-missing-baseline-file-is-an-error, drift: 0, mode: use-missing, file: none, exit: 2, output: 'reading baseline' }
+    - { name: a-missing-baseline-file-is-an-error, drift: 0, mode: use-missing, file: none, exit: 2, output: 'baseline file not found' }
 
 # What ClearSignal builds from the spec (clrsig generate): every operation but the callback.
 generation:

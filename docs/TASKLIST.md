@@ -478,3 +478,13 @@ The release gains Linux packages (a `.deb` and a `.tar.gz` for the desktop app).
 
 - [x] The pin stays at `v0.23.0` (CI and the Action smoke test): a pre-release is not what the expectations are written for, and the tag with a hyphen is not `latest`.
 - [ ] Pin to `v0.24.0` when the stable release follows, after the same checks as for 0.23.0 (the expectation files and 60 fuzzed specs before the tag, the Linux CI run with the released binary after).
+
+## ClearSignal v0.24.0
+
+The release adds Linux packages for the desktop app (a `.deb` and a `.tar.gz`), a left-bar setting and small fixes in the app, and **new wording for a file that is not there** in the command line: `scenario file not found: x.yaml` (also spec, environment, request, bundle, export and baseline files) instead of `reading file…`, `reading spec: open …` and `reading baseline…`.
+
+- [x] Pin CI and the Action smoke test to `v0.24.0`.
+- [x] Update the three expectations that quoted the old wording: `ok.yaml` (`validate` of a missing file), `conform-fail.yaml` (a missing spec and a missing baseline file). clrsig's behaviour changed, so the expectations change (see `CLAUDE.md`).
+- [x] Before the tag, with `clrsig` built from the release commit, the expectation files showed the three mismatches above and nothing else (2026-12-02). After the release, with the **released** Windows `clrsig` v0.24.0 (checked against its published checksum) on the maintainer's computer: `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff`, `conform-fail` and 60 fuzzed specs came out as expected.
+- [ ] CI no longer starts by itself (2026-12-02): start it with `gh workflow run CI -R fuvito/api-workbench-sandbox`. The Linux run with the released binary has not been started yet; this line stays open until it is, and if it is red, the lines above are wrong for Linux.
+- [ ] The sandbox does not run the desktop app, so it does not test the packages, the left bar or the other app changes.

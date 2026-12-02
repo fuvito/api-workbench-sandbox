@@ -562,7 +562,7 @@ runs:
     note: "v0.14.0: before, exit 1"
     args: [validate, "{root}/clrsig/fixtures/v014/no-such-file.yaml"]
     exit: 2
-    output: 'PARSE ERROR: reading file'
+    output: 'PARSE ERROR: scenario file not found'
   - name: a-coverage-gate-with-no-data-fails
     reference: CS-RUN-017
     note: "v0.14.0: before, it passed with nothing checked"
