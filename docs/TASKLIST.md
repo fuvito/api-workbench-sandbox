@@ -576,4 +576,4 @@ v0.28.5 changes only the desktop app (the Spec Report page). `clrsig` is unchang
 - [x] Pin CI and the Action smoke test to `v0.28.5`.
 - [x] With the **released** Windows `clrsig` v0.28.5 (installed with Scoop) on the maintainer's computer, 2026-12-03, against the Docker container (on port 18080, from a copy of this repository with the port replaced): `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff` and `conform-fail` came out as expected. No new cases.
 - [ ] The sandbox does not run the desktop app.
-- [ ] The Linux run with the released `v0.28.5` and the Action smoke test.
+- [x] CI on Linux with the released `v0.28.5` (run 47200596314) and the Action smoke test (run 47200600980) passed, 2026-12-03.
