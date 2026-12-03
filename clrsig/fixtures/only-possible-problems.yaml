@@ -1,0 +1,15 @@
+# In order, with things that may or may not be errors: a schema nothing refers to, a success
+# response without a schema, and a secured operation without a 401 or 403.
+openapi: 3.0.3
+info: { title: only-possible-problems, version: "1" }
+security: [{ bearer: [] }]
+paths:
+  /a:
+    get:
+      operationId: a
+      responses: { "200": { description: ok } }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    LeftOver: { type: string }

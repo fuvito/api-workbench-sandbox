@@ -292,6 +292,33 @@ runs:
     exit: 0
     output: '(?=[\s\S]*CS-SPEC-003)(?=[\s\S]*CS-SPEC-005)'
 
+  # ---- the spec report and masked names (clrsig 0.28.3) ----
+  - name: a-refused-spec-lists-every-fault
+    reference: CS-SPEC-006
+    note: "v0.28.3: up to v0.28.2 only the first fault was named"
+    args: [validate, --spec, "{root}/clrsig/fixtures/refused-spec-two-faults.yaml"]
+    exit: 1
+    output: '(?=[\s\S]*does not load: 2 errors)(?=[\s\S]*description of the response)(?=[\s\S]*same operation id)'
+  - name: possible-problems-never-fail-the-check
+    reference: CS-SPEC-007
+    note: "v0.28.3: they may or may not be errors, also with --strict"
+    args: [validate, --spec, "{root}/clrsig/fixtures/only-possible-problems.yaml", --strict]
+    exit: 0
+    output: '(?=[\s\S]*possible: \[CS-SPEC-007\])(?=[\s\S]*CS-SPEC-008)(?=[\s\S]*CS-SPEC-009)(?=[\s\S]*3 possible problems)'
+  - name: a-variable-name-holding-a-secret-stays-readable
+    reference: CS-RUN-055
+    note: "v0.28.3: up to v0.28.2 this said ***Token"
+    args: [run, "{root}/clrsig/fixtures/secret-inside-a-name.yaml", --env, "{root}/clrsig/fixtures/secret-inside-a-name-env.yaml"]
+    exit: 1
+    output: 'shopToken'
+    not_output: '\*\*\*Token|\[redacted\]Token'
+  - name: recording-while-one-operation-does-not-answer-warns
+    reference: CS-RUN-054
+    note: "v0.28.3: the warning names what did not answer"
+    args: [conform, "{root}/clrsig/fixtures/one-answers-one-does-not.yaml", -b, "{base}", --write-baseline, "{root}/.pytest_cache/clrsig-partial-baseline.yaml"]
+    exit: 0
+    output: 'Warning: No answer from: GET /conform-fail/timeout/connection-reset'
+
   # ---- project file, setup scenario, changed operations, baseline guard (clrsig 0.9.1, 0.10.0) ----
   - name: config-show-reads-the-project-file
     reference: null

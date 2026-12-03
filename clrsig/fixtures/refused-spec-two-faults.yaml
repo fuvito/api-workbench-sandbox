@@ -1,0 +1,13 @@
+# DELIBERATELY REFUSED, for two reasons at once: a response without a description, and one
+# operationId used twice.
+openapi: 3.0.3
+info: { title: refused-spec-two-faults, version: "1" }
+paths:
+  /a:
+    get:
+      operationId: same
+      responses: { "200": {} }
+  /b:
+    get:
+      operationId: same
+      responses: { "200": { description: ok } }

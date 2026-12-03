@@ -548,4 +548,14 @@ v0.28.1 writes `label` and `matrix` path parameters in their style. v0.28.2 load
 - [x] F-039 retried by hand and closed.
 - [x] The Linux run with the released `v0.28.2`, started by hand (run `47136884743`), passed (`pytest` and the expectations), and so did the Action smoke test (run `47136913975`).
 - [ ] Not pinned: that `--write-baseline` leaves an existing file unchanged (only that it refuses), and large numbers. The sandbox does not run the desktop app.
-- [ ] After v0.28.3: pin that a baseline recorded while some operations do not answer keeps their earlier entries and warns, and that a variable name holding a secret value stays readable.
+- [x] After v0.28.3: pinned that recording while an operation does not answer warns and names it, and that a variable name holding a secret value stays readable (see below).
+
+## ClearSignal v0.28.3
+
+v0.28.3 turns `validate --spec` into a spec report (every fault of a refused spec, possible problems that may or may not be errors), warns when a baseline is recorded while some operations do not answer, and keeps variable names readable when a secret value is part of them.
+
+- [x] Pin CI and the Action smoke test to `v0.28.3`.
+- [x] With the **released** Windows `clrsig` v0.28.3 (installed with Scoop) on the maintainer's computer, 2026-12-03, against the Docker container (on port 18080, from a copy of this repository with the port replaced): `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff` and `conform-fail` came out as expected.
+- [x] New cases in `ok`: `a-refused-spec-lists-every-fault`, `possible-problems-never-fail-the-check`, `a-variable-name-holding-a-secret-stays-readable`, `recording-while-one-operation-does-not-answer-warns`. The third one found a bug in the unreleased v0.28.3 (a name that nothing defines), fixed before the release.
+- [ ] Not pinned: that the earlier entries of an unanswered operation stay in the new baseline (only the warning), and the HTML and Markdown report pages. The sandbox does not run the desktop app.
+- [ ] The Linux run with the released `v0.28.3` and the Action smoke test.

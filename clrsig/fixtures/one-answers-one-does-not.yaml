@@ -1,0 +1,12 @@
+# Used with the server's root as base URL: one operation answers, one drops the connection.
+openapi: 3.0.3
+info: { title: one-answers-one-does-not, version: "1" }
+paths:
+  /ok/health:
+    get:
+      operationId: answers
+      responses: { "200": { description: ok } }
+  /conform-fail/timeout/connection-reset:
+    get:
+      operationId: dropsTheConnection
+      responses: { "200": { description: never sent } }
