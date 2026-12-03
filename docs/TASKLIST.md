@@ -584,4 +584,4 @@ v0.28.5 changes only the desktop app (the Spec Report page). `clrsig` is unchang
 
 - [x] Pin CI and the Action smoke test to `v0.28.6`.
 - [x] With the **released** Windows `clrsig` v0.28.6 (Scoop) on the maintainer's computer, 2026-12-03, against the Docker container: `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff` and `conform-fail` all as expected. The app was not run.
-
+- [x] CI on Linux with the released `v0.28.6` (run 47225299029) and the Action smoke test (run 47225233783) passed, 2026-12-03.
