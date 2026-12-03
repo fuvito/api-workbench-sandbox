@@ -521,3 +521,5 @@ The release adds Start from a spec in the desktop app, marks and shortens what a
 - [x] With the **released** Windows `clrsig` v0.27.0 (its checksum checked against the published one) on the maintainer's computer, 2026-12-02: `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff`, `conform-fail` and 60 fuzzed specs came out as expected.
 - [ ] CI starts only when asked (`gh workflow run CI -R fuvito/api-workbench-sandbox`). The Linux run with the released binary has not been started yet; this line stays open until it is.
 - [ ] The sandbox does not run the desktop app or `clrsig mcp`, so it does not test Start from a spec or the reply limits.
+
+Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.27.0`, started by hand (run `47045583045`), passed. The line above that asked for it is answered.
