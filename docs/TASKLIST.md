@@ -558,4 +558,4 @@ v0.28.3 turns `validate --spec` into a spec report (every fault of a refused spe
 - [x] With the **released** Windows `clrsig` v0.28.3 (installed with Scoop) on the maintainer's computer, 2026-12-03, against the Docker container (on port 18080, from a copy of this repository with the port replaced): `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff` and `conform-fail` came out as expected.
 - [x] New cases in `ok`: `a-refused-spec-lists-every-fault`, `possible-problems-never-fail-the-check`, `a-variable-name-holding-a-secret-stays-readable`, `recording-while-one-operation-does-not-answer-warns`. The third one found a bug in the unreleased v0.28.3 (a name that nothing defines), fixed before the release.
 - [ ] Not pinned: that the earlier entries of an unanswered operation stay in the new baseline (only the warning), and the HTML and Markdown report pages. The sandbox does not run the desktop app.
-- [ ] The Linux run with the released `v0.28.3` and the Action smoke test.
+- [x] The Linux run with the released `v0.28.3`, started by hand (run `47162418648`), passed (`pytest` and the expectations), and so did the Action smoke test (run `47162431345`).
