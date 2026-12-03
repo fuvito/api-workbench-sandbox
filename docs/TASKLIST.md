@@ -512,3 +512,12 @@ The release limits `clrsig mcp` (one folder for files, allowed hosts, allowed pr
 - [ ] The sandbox has no test of `clrsig mcp`, so it does not test the new limits (the project's own tests do).
 
 Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.26.0`, started by hand (run `47017581366`), passed. The line above that asked for it is answered.
+
+## ClearSignal v0.27.0
+
+The release adds Start from a spec in the desktop app, marks and shortens what a tested server says in `clrsig mcp` replies, and says when a web page is given as a spec. No other `clrsig` command changed.
+
+- [x] Pin CI and the Action smoke test to `v0.27.0`.
+- [x] With the **released** Windows `clrsig` v0.27.0 (its checksum checked against the published one) on the maintainer's computer, 2026-12-02: `ok`, `ok-31`, `ok-features`, `contract-fail`, `diff`, `conform-fail` and 60 fuzzed specs came out as expected.
+- [ ] CI starts only when asked (`gh workflow run CI -R fuvito/api-workbench-sandbox`). The Linux run with the released binary has not been started yet; this line stays open until it is.
+- [ ] The sandbox does not run the desktop app or `clrsig mcp`, so it does not test Start from a spec or the reply limits.
