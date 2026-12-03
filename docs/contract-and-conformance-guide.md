@@ -1,6 +1,6 @@
 # Contract Validation and Spec Conformance: the problems, how clrsig finds them, and how to explain them
 
-Written 2026-11-22 for developers, in plain language. Every example is a real fixture in this repository, and the `clrsig` results are for **clrsig v0.13.4**: the expected outcomes in `expectations/*.yaml` were rerun with it on 2026-11-25. The two terms were updated on 2026-11-30; most problems below are found against a spec, so they concern **Spec Conformance**.
+Written 2026-11-22 for developers, in plain language. Every example is a real fixture in this repository, and the `clrsig` results are for **clrsig v0.27.0**: the expected outcomes in `expectations/*.yaml` were rerun with it on 2026-12-02, and the output quoted for the main examples was checked against it (not every sentence of this guide was re-run). The two terms were updated on 2026-11-30; most problems below are found against a spec, so they concern **Spec Conformance**.
 
 **How this guide is organized**
 
@@ -224,7 +224,7 @@ A conformance tool sends requests that it builds from the spec **and** from valu
 
 #### P30. The environment refers to a variable that is not set
 - **What goes wrong:** the environment says `token: ${MY_TOKEN}` and `MY_TOKEN` is not set on the machine (typical in CI).
-- **Example:** `environment variable CLRSIG_UNSET_FIXTURE_VAR is not set` (a warning; the value stays as written).
+- **Example:** `environment variable CLRSIG_UNSET_FIXTURE_VAR is not set` (a warning; a request that uses the value is not sent).
 
 ### Group F: The server accepts too much (it is too lenient)
 
@@ -352,7 +352,7 @@ Every tool has blind spots. It is better to know them than to trust a green run.
 - Formats outside `date`, `date-time`, `email`, `uuid`, `ipv4`, `ipv6`, `byte`, `uri` and `hostname` (for example `uri-reference` or `duration`) (`CS-GAP-001`); `email` and `uuid` are checked since clrsig 0.9.0, `uri` and `hostname` since 0.15.0.
 - Extra fields on open schemas (`CS-GAP-002`) and response headers the spec never mentions (`CS-GAP-003`).
 - XML, CSV and other non-JSON response bodies (`CS-GAP-004`, `CS-NC-009`).
-- A time limit for one method of a path (`CS-GAP-005`; since v0.8.8 a limit per path prefix exists).
+- A response-time **trend**: a response that is getting slower but stays under the limit (`CS-GAP-005`). Limits per path prefix, tag or single operation do exist.
 - XML request bodies: the request goes out with no body (`CS-GAP-006`).
 - Callbacks and webhooks (`CS-GAP-010`).
 - Probes for wrong, expired or under-privileged credentials (`CS-GAP-008`) and for enum, boundary and unknown-field mistakes (`CS-GAP-009`).
@@ -385,7 +385,7 @@ A green result is only as good as the tool. While building these fixtures we fou
 
 ## Part 2: How clrsig finds and helps solve them
 
-Same numbers as Part 1. For each problem: **Check** (the ID in the report), **How it finds it** (the idea), **What you see** (real output), **What to do**, and **Limits** (where clrsig cannot help). Results are for clrsig v0.13.4 against the fixtures of this repository.
+Same numbers as Part 1. For each problem: **Check** (the ID in the report), **How it finds it** (the idea), **What you see** (real output), **What to do**, and **Limits** (where clrsig cannot help). Results are for clrsig v0.27.0 against the fixtures of this repository.
 
 ### The commands, once
 
@@ -404,7 +404,7 @@ Same numbers as Part 1. For each problem: **Check** (the ID in the report), **Ho
 
 Useful flags: `--paths /x,/y` and `--tags a,b` (choose operations; since v0.8.9 a filter that matches nothing is an error, `NOTHING CHECKED` and exit `2`, instead of a green run), `--env FILE` (values for placeholders), `--var name=value` (override one), `--explain` (plain-language reason under each failure), `--fail-fast`, `--read-only` (send only GET and HEAD), `--format json|junit|html|markdown` (reports for CI), `--max-response-time MS`, `--max-response-time-for /prefix=MS` (a different limit under a path prefix, from v0.8.8; `0` turns the limit off there), `--request-timeout MS`, `--baseline FILE` and `--write-baseline FILE` (since v0.10.0 a baseline can only be written from a full run, not with `--tags`, `--paths` or `--changed-against`), `--setup SCENARIO` (log in first; what it extracts fills the requests, v0.9.1), `--changed-against GIT-REF` (only new or changed operations, for pull requests, v0.10.0), `--format github` (annotations on a pull request, v0.10.0; also for `run` since v0.11.0), `--fail-on failure|warning` (v0.9.0). To repeat random values, `clrsig run` has `--seed N`.
 
-The same checks are also available outside the terminal: `conform` is a tool of the clrsig MCP server (an AI agent can call it; it takes `spec`, `baseUrl`, `envFile` and, from v0.8.7, `maxResponseTime`, and from v0.8.8 `maxResponseTimeFor`), the GitHub Action has inputs for the main flags (including `max-response-time` and, from v0.8.8, `max-response-time-for`), and the desktop app has a Check Conformance page.
+The same checks are also available outside the terminal: `conform` is a tool of the clrsig MCP server (an AI agent can call it; it is read-only, `GET` and `HEAD`, unless the person who starts the server and the call both allow writes, and since v0.26.0 it reads files from one folder, connects only to this machine and reads no `${NAME}` process variable unless the person who starts it allows more), the GitHub Action has inputs for the main flags (including `max-response-time` and, from v0.8.8, `max-response-time-for`), and the desktop app has a Check Conformance page.
 
 **How to read a result.** A line `FAIL GET /path 200` is one operation. The lines below it start with `✗` and say what is wrong, in words. With `--format json`, each finding has a `kind` and a `checkId` (for example `CS-RESP-005`) that a script can read. The last line is a summary (`FAILED 24 operations · 0 passed · ...`) and the exit code is what CI looks at.
 
@@ -442,7 +442,7 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 
 **P09. A `oneOf`/`anyOf` body fits no branch**
 - **Check:** `CS-RESP-009` (finding `no-branch-matched`). **Finds it by:** trying the body against every allowed shape.
-- **What you see:** `the response matches none of the 2 shapes the spec allows` (it does not blame one field).
+- **What you see:** `the response body matches none of the 2 shapes the spec allows (oneOf); the first shape fails because: ...` (it explains the first shape only).
 - **What to do:** check that the discriminator field (`kind`) and the fields of that branch agree.
 - **Limits:** none.
 
@@ -462,7 +462,7 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 **P13. Valid JSON that looks unusual** and **P14. Compressed, chunked, header-heavy answers**
 - **Check:** none: they **pass**. **How clrsig helps:** the fixtures `hostile-deep-nesting`, `wide-object`, `unicode`, `integer-as-float`, `integer-exponent`, `big-integer`, `negative-zero`, `gzip`, `chunked-stream`, `duplicate-headers` and `big-header` are pinned as "must pass". If a future clrsig release starts failing them, the expectations fail and you see it.
 - **What to do:** if you build your own checker or wrapper, run these fixtures through it. They are the typical places where homemade validators break.
-- **Limits:** none known in v0.13.4 for this group.
+- **Limits:** none known in v0.27.0 for these fixtures.
 
 **P15. Bodies that are not JSON**
 - **Check:** `CS-NC-009` and `CS-NC-003` ("not checked"), `CS-GAP-004`. **How it behaves:** for XML, CSV, images and binary, clrsig checks status, headers and `Content-Type` and does **not** compare the body; it reports nothing about the body.
@@ -511,7 +511,7 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 
 **P26 to P30: wrong value, broken body, missing value, wrong function, unset variable**
 - **Check:** `CS-REQ-001` (parameter does not fit), `CS-REQ-002` (body does not fit), `CS-RUN-001` (no value), `CS-RUN-002` and `CS-RUN-007` (bad function), `CS-RUN-005` (unset `${NAME}`).
-- **How it finds them:** before sending, it checks the request it built against the spec. A bad request is **not sent**, and the report says whose fault it is. This is the difference between "the server is wrong" and "the test is wrong".
+- **How it finds them:** it checks the request it built against the spec. A request with a **missing** value, a failing function or an unset `${NAME}` is **not sent**. A request with a value that **does not fit** is reported as `the request does not fit the spec; the answer was not judged`. Either way the report says whose fault it is: this is the difference between "the server is wrong" and "the test is wrong". Both kinds exit `1`.
 - **What you see:** `path parameter "itemId" does not fit the spec: value abc`; `request body field "amount" takes its value from {{amount}}, which is "cheap"; that is not a valid JSON value (the spec declares a number)`; `not sent: no value for {{itemId}} (set it in the environment, with --var, in the scenario's variables, or extract it in an earlier step)`; `unknown function $noSuchFunction`; `environment variable ... is not set`.
 - **What to do:** fix the environment file, pass `--var name=value`, or fix the function name. `clrsig validate` finds scenario mistakes before the run.
 - **Limits:** in a scenario, a bad function in the scenario's own `variables:` stops the whole scenario (exit `2`); in a step it fails only that step (exit `1`).
@@ -521,9 +521,9 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 **P31 to P34: negative probes**
 - **Check:** `CS-PROBE-001` (missing required field accepted), `CS-PROBE-002` (wrong type accepted), `CS-PROBE-003` (missing required query parameter or header accepted), `CS-PROBE-004` (no credentials accepted). 
 - **How it finds them:** with `--negative`, clrsig sends requests that are wrong on purpose (it drops each required field one by one, sends a wrong type, drops the credentials) and expects `400`/`422` (or `401`/`403`). A `200` is the bug. For `oneOf`/`anyOf` bodies, every branch is probed.
-- **What you see:** `FAIL POST /lenient/missing-field — missing required field 'name' (expect 400/422)` and `server accepted invalid request with 201`; the summary line `1 operation(s) accepted requests they should have rejected — fix server validation`.
+- **What you see:** `FAIL POST /lenient/missing-field — missing required field 'name' (expect 400/422)` and `server accepted invalid request with 201`; the summary line `1 probe: the server accepted a request it should have rejected — fix server validation`.
 - **What to do:** add the validation (a schema validator at the edge of the API). Run `--negative` in CI forever; this is the cheapest security test there is.
-- **Limits:** see P35 and P36.
+- **Limits:** a refusal with another `4xx` (for example `401` or `404` for a missing field) passes with a warning (`CS-PROBE-007`): the validation may never have run. A `429` leaves the probe not checked (`CS-PROBE-008`). See also P35 and P36.
 
 **P35. Wrong, expired or under-privileged credentials; P36. Other loose validation**
 - **Check:** `CS-GAP-008` and `CS-GAP-009` (known gaps). **What clrsig does:** only the *absence* of credentials is probed; no probes for enum, boundary or unknown-field mistakes.
@@ -537,13 +537,13 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 - **How it finds them:** `--max-response-time 500` fails any operation slower than 500 ms and says how long it took; `--request-timeout 2000` gives up on a request after 2 s. `--max-response-time-for /reports=2000` (v0.8.8) gives the operations under `/reports` their own limit: the longest matching prefix wins, `0` turns the limit off there (real cases: `latency-path-limit-*`). In a scenario, `{ type: duration, operator: lt, expected: 500 }` asserts the time of one step.
 - **What you see:** `The response took 4810 ms, over the limit of 100 ms` (finding `slow-response`); `context deadline exceeded`; for flaky and rate-limited calls, `answered 500, but the spec declares only 200` on call 3, and `answered 429...` from call 4.
 - **What to do:** set a time budget that matches your SLA. For flaky behavior, run the same operation several times (the fixtures call it in sequence and check each call).
-- **Limits:** a limit is per path prefix, not per method of one path (`CS-GAP-005`). Timing results depend on the machine: run time-based checks in a container, not on a laptop that is busy.
+- **Limits:** a limit can be set per path prefix, tag (`tag:name=ms`) or single operation (`"GET /reports/{id}=ms"`), but nothing fails on a trend that stays under the limit (`CS-GAP-005`). Timing results depend on the machine: run time-based checks in a container, not on a laptop that is busy.
 
 ### Group H: State and business rules
 
 **P43 to P46: idempotency, lost update, write-then-timeout, business rules**
 - **Check:** none of the response checks can see these, because every single response is valid. **How clrsig helps:** a **scenario** with **assertions** that say what the correct behavior is. The step fails exactly where the server is wrong.
-- **What you see (from `conform-fail-business-rules.yaml`):** `an order above the stock is refused: FAIL (accepted 201 instead of 422)`, `the stock stays at zero or more: FAIL (the stock is -3)`, `a shipped order cannot be cancelled: FAIL (200 instead of 409)`, `a duplicate email is refused: FAIL (201 instead of 409)`, `page 2 does not repeat the last item of page 1: FAIL`, `an expired token is refused: FAIL (200 instead of 401)`.
+- **What you see (from `conform-fail-business-rules.yaml`):** the step names with `FAIL`, and under each the broken assertion: `an order above the stock is refused` (`status eq 422: expected "422"; got "201"`), `the stock stays at zero or more` (`got "-3"`), `a shipped order cannot be cancelled` (`expected "409"; got "200"`), `a duplicate email is refused` (`expected "409"; got "201"`), `page 2 does not repeat the last item of page 1`, `an expired token is refused` (`expected "401"; got "200"`).
 - **For the lost update (P44):** `conform --negative` also reports a missing `If-Match` probe, because the server ignores that header.
 - **What to do:** write the rule as a scenario: the same checks you would do by hand. Use `extractions` to carry an id or an ETag from one step to the next, and `failPolicy: continue` so one broken rule does not hide the others.
 - **Limits:** the tool checks the rules you write; it cannot guess the rules.
@@ -564,13 +564,13 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 
 **P50. The server drifts from its spec**
 - **Check:** `CS-RUN-006` (a new problem against a baseline). **Commands:** `clrsig conform ... --write-baseline known.yaml` once, then `clrsig conform ... --baseline known.yaml` in CI.
-- **What you see:** `Baseline: 3 known, 1 new, 0 fixed` and exit `1` because of the one **new** problem; when somebody fixes one, `3 known, 0 new, 1 fixed`.
+- **What you see** (with the baseline run limited to `--paths /ghost,/orphan,/wrong-method,/drift/report`; without the filter the baseline holds every violation of the family and the counts are larger): `Baseline: 3 known, 1 new, 0 fixed` and exit `1` because of the one **new** problem; when somebody fixes one, `3 known, 0 new, 1 fixed`.
 - **What to do:** adopt clrsig in an existing API without fixing everything first: known problems are recorded, new problems fail the build, fixed problems are celebrated. Shrink the baseline over time.
 - **Limits:** a baseline can hide a problem forever if nobody reads the "fixed" and "known" numbers.
 
 **P51. What the tests never reached**
 - **Check:** `CS-COV-001` (never exercised), `CS-COV-002` (happy path only), `CS-COV-003` (declared error responses never triggered), `CS-COV-004` (secured but never called with credentials). **Command:** `clrsig run ... --workspace DIR` to collect, then `clrsig coverage quality SPEC -w DIR`.
-- **What you see:** `NEVER EXERCISED (1): POST /strict/wrong-type`; `HAPPY PATH ONLY — no error responses ever triggered (1): GET /strict/missing-query, declared errors: 400`; `SECURED — never tested with credentials (1): GET /strict/no-auth`; `UNTESTED ERROR PATHS: GET /strict/missing-query → 400 never triggered`; and a last line `4 gap(s) found — add scenarios that trigger error paths and test authenticated+unauthenticated flows`.
+- **What you see:** `NEVER EXERCISED (1): POST /strict/wrong-type`; `HAPPY PATH ONLY — no error responses ever triggered (1): GET /strict/missing-query, declared errors: 400`; `SECURED — never tested with credentials (1): GET /strict/no-auth`; `UNTESTED ERROR PATHS: GET /strict/missing-query → 400 never triggered`; and a last line `3 operation(s) with gaps found — add scenarios that trigger error paths and test authenticated+unauthenticated flows`.
 - **What to do:** use it as a to-do list. Add `--fail-on-gaps` if you want a coverage bar in CI.
 - **Limits:** these are signals, not failures (exit `0` unless you ask).
 
@@ -592,7 +592,7 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 ### Group K: What a test tool cannot see
 
 **P56 to P58: known limits, "not checked" states, outside OpenAPI**
-- **How clrsig helps:** it **tells you**. The catalog lists each limit with an ID (`CS-GAP-*`), and the summary of a scenario run says how many responses were **not compared** and why: `Spec: 2 of 4 responses were not compared with the spec (spec validation is turned off for this step: 1; the step did not complete: 1)` (`CS-NC-004`, `CS-NC-006`; `CS-NC-005` when the scenario has no spec at all).
+- **How clrsig helps:** it **tells you**. The catalog lists each limit with an ID (`CS-GAP-*`), and the summary of a scenario run says how many responses were **not compared** and why: `Spec: 2 of 4 responses were not compared with the spec (spec validation is turned off for this step: 1; the step did not complete: 1)` (`CS-NC-004`, `CS-NC-006`; `CS-NC-005` when the scenario has no spec at all, which the report states as `Spec: none used`: information, not a failure).
 - **What you do:** read `docs/clrsig-gaps.md`: it lists every gap, the fixture that pins it, and what would change when clrsig closes it. A green run means "no problem **in what was checked**".
 - **For things outside OpenAPI** (cookies, `Link` headers, OAuth flows, WebSocket, gRPC, TLS): use a scenario for what you can (log in, extract the cookie from `Set-Cookie`, send it back in a `Cookie` header), and another tool for the rest. Today clrsig keeps **no cookie jar** between steps and cannot follow a `Link` header.
 
@@ -600,7 +600,7 @@ The same checks are also available outside the terminal: `conform` is a tool of 
 
 **P59 and P60: false passes, false failures, corrupted data**
 - **How we protect against it:** this repository is the answer: a fixture for every case **with the correct expected result written down**. `scripts/check_expectations.py` runs clrsig on all of them and compares. If a clrsig release changes any answer, the comparison fails, and you decide: is the new answer right (change the expectation) or wrong (report it)?
-- **What happened in practice:** Thirty-five wrong answers or limits were found with these fixtures (F-001 to F-035 in `docs/clrsig-findings.md`). All were fixed quickly by the clrsig team (by v0.8.6). The seven false passes and data problems from the last round (P59 and most of P60) are fixed in v0.8.5. The last three were found while checking v0.8.5 and fixed in v0.8.6: an NDJSON response read as one JSON document (F-033); a valid XML `example` string making the spec unreadable (F-034); the "no credentials" probe keeping a cookie key (F-035).
+- **What happened in practice:** Wrong answers and limits found with these fixtures are recorded in `docs/clrsig-findings.md` (F-001 to F-038); none is open. The seven false passes and data problems from the last round (P59 and most of P60) are fixed in v0.8.5. The last three were found while checking v0.8.5 and fixed in v0.8.6: an NDJSON response read as one JSON document (F-033); a valid XML `example` string making the spec unreadable (F-034); the "no credentials" probe keeping a cookie key (F-035).
 - **What you do:** pin your tool version in CI (`CLRSIG_VERSION`), keep a fixture set with known answers, and read the release notes before upgrading. Never trust a single green run from a tool you have not tested.
 
 ### One page: which command for which question
@@ -650,8 +650,8 @@ This part is for you, the person making the videos with Google NotebookLM. It sa
 2. **One problem, three beats:** what goes wrong, why it hurts, how clrsig shows it. Always show the real line of clrsig output.
 3. **Use the real fixtures.** Say the endpoint name (for example `/contract-fail/cases/resp-005-missing-required-field`). Viewers can repeat it.
 4. **Explain each word once.** First use of *contract*, *conformance*, *negative probe*, *scenario*, *baseline*, *drift* gets a one-sentence meaning (glossary in 3.5).
-5. **Be honest about limits.** Every episode ends with "what clrsig does *not* see here". Never say "clrsig catches everything". Say "in clrsig v0.13.4".
-6. **Name the version and the date.** "Recorded with clrsig v0.13.4, November 2026." Results can change with new releases (see 3.8).
+5. **Be honest about limits.** Every episode ends with "what clrsig does *not* see here". Never say "clrsig catches everything". Say "in clrsig v0.27.0".
+6. **Name the version and the date.** "Recorded with clrsig v0.27.0, December 2026." Results can change with new releases (see 3.8).
 7. **Do not read tables aloud.** Show them, then say the one thing that matters.
 8. **End with three recap questions** and the next episode's one-line teaser.
 
@@ -677,11 +677,11 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 
 #### Episode 2. The body: fields, types, rules (8 min)
 - **Problems:** P05 to P12. **Sources:** Part 1 and 2 group A (second half), `docs/contract-fail-cases.md`.
-- **Key sentences:** "Required, type, rule: the three questions for every field." "`oneOf` fails as one message, not as a list of fields." "`writeOnly` leaks are a security problem, not a style problem."
+- **Key sentences:** "Required, type, rule: the three questions for every field." "`oneOf` fails as one message: no shape matched, and why the first one did not." "`writeOnly` leaks are a security problem, not a style problem."
 - **Demo:** `resp-005-missing-required-field`, `resp-006-wrong-field-type`, `resp-006b-array-for-object`, `resp-007-enum`, `resp-007c-pattern`, `resp-009-oneof-no-match`, `resp-010-extra-property-closed` vs `resp-010b-extra-property-open` (open schema is legal), `resp-011-writeonly-leak`, `resp-multi-problem` (only the first problem).
 - **Analogy:** a form: required boxes, the right kind of answer in each box, and rules like "at most 5 letters".
 - **Limits:** only some formats are validated (`CS-GAP-001`). `email` and `uuid` are since clrsig 0.9.0 (`resp-007g-format-email-uuid`), `uri` and `hostname` since 0.15.0 (`gap-format-uri`); both cases fail with CS-RESP-007.
-- **Recap:** What is the difference between a missing field and a wrong type? When is an extra field legal? Why can a `oneOf` error message not name a field?
+- **Recap:** What is the difference between a missing field and a wrong type? When is an extra field legal? Why is the field named in a `oneOf` message not necessarily the real mistake?
 
 #### Episode 3. Odd but valid, and broken JSON (8 min)
 - **Problems:** P13, P14, P15, P16. **Sources:** Part 1 and 2 groups B and C (first part), `docs/conform-fail-cases.md` (the `hostile-*` rows).
@@ -694,9 +694,9 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 #### Episode 4. Time and unstable servers (8 min)
 - **Problems:** P17, P18, P19, P37 to P42. **Sources:** Part 1 and 2 groups C (rest) and G, `docs/conform-fail-cases.md`.
 - **Key sentences:** "A correct answer that comes too late is a failure." "`--max-response-time` keeps the response and compares it; a timeout gives you nothing to compare." "Flaky means: you need several calls to see it."
-- **Demo (run it in the container, not on a busy laptop; to save time start the server with `LATENCY_SCALE=0.2`):** `latency-over-limit` (`--max-response-time 50`), `slow` (`--request-timeout 1500`), `truncated-body`, `connection-reset`, `redirect-loop`, then the sequences `flaky-every-third-call`, `rate-limited-after-three-calls`, `unavailable-then-ok`, `degrading-latency`.
+- **Demo (run it in the container, not on a busy laptop; keep `LATENCY_SCALE` at its default, or the response-time limits below no longer trip):** `latency-over-limit` (`--max-response-time 50`), `slow` (`--request-timeout 1500`), `truncated-body`, `connection-reset`, `redirect-loop`, then the sequences `flaky-every-third-call`, `rate-limited-after-three-calls`, `unavailable-then-ok`, `degrading-latency`.
 - **Analogy:** a waiter: right dish, but 45 minutes late; or a waiter who forgets every third table.
-- **Limits:** a limit is per path prefix, not per method of one path (`CS-GAP-005`). Timing needs a quiet machine.
+- **Limits:** nothing fails on a response that is getting slower but stays under the limit (`CS-GAP-005`). Timing needs a quiet machine.
 - **Recap:** What is the difference between `slow-response` and `no response`? Why does a flaky bug need a sequence? How can a retry after a timeout cause duplicates?
 
 #### Episode 5. When the spec and the server disagree (7 min)
@@ -709,10 +709,10 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 
 #### Episode 6. When the test is wrong, not the server (6 min)
 - **Problems:** P26 to P30. **Sources:** Part 1 and 2 group E, `docs/conform-fail-cases.md` (the `req-*` and `run-*` rows).
-- **Key sentences:** "A good tool tells you when the test is wrong, and does not send the bad request." "`not sent` is not a server failure."
+- **Key sentences:** "A good tool tells you when the test is wrong, and does not blame the server." "`not sent` is not a server failure."
 - **Demo:** the environments in `clrsig/environments/` named `conform-fail-bad-values`, `conform-fail-missing-value`, `conform-fail-bad-function`, `conform-fail-unset-var`; show each message. Show `clrsig validate` on a scenario with a bad function.
 - **Analogy:** calling a friend with the wrong number: the friend did nothing wrong.
-- **Limits:** none worth a slide; mention the exit code `2` vs `1`.
+- **Limits:** the exit code is `1` here too, as for a real finding: read the line. A spec that cannot be read exits `2`.
 - **Recap:** What does `not sent` tell you? How do you give a value from the command line? Why is a bad scenario variable worse than a bad step?
 
 #### Episode 7. Servers that accept too much: negative probes (8 min)
@@ -742,7 +742,7 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 #### Episode 10. Drift, baselines and coverage (7 min)
 - **Problems:** P50, P51. **Sources:** Part 1 and 2 group I (second part), `docs/conform-fail-cases.md`, `specs/coverage/`.
 - **Key sentences:** "A baseline lets you adopt the tool today: known problems are accepted, new problems fail." "Coverage tells you what you have not proven."
-- **Demo:** write a baseline with the server at drift 0 (`docker run -e DRIFT=0 ...`, then `--write-baseline`), restart it at drift 1 (`-e DRIFT=1`) and run with `--baseline`: `Baseline: 3 known, 1 new, 0 fixed`, exit 1. Then `clrsig coverage quality` on the coverage fixture: the four signals.
+- **Demo:** write a baseline with the server at drift 0 (`docker run -e DRIFT=0 ...`, then `--write-baseline` on a full run), restart it at drift 1 (`-e DRIFT=1`) and run with `--baseline` and `--paths /ghost,/orphan,/wrong-method,/drift/report`: `Baseline: 3 known, 1 new, 0 fixed`, exit 1. Then `clrsig coverage quality` on the coverage fixture: the four signals.
 - **Analogy:** a debt plan: the old debt is listed, new debt is not allowed, paid debt is celebrated.
 - **Limits:** a baseline can hide a problem if nobody reads the numbers.
 - **Recap:** What is a baseline for? What are the four coverage signals? Is a coverage gap a failure by default?
@@ -766,14 +766,14 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 #### Episode 13. Put it in CI: a recipe (7 min)
 - **Problems:** all. **Sources:** Part 2 ("which command for which question"), `.github/workflows/ci.yml`, README.
 - **Key sentences:** "Five steps: read the spec, test the server, probe the server, compare with main, remember the baseline." "Pin the version."
-- **Demo:** show the repository's CI file: start the server, wait for `/health`, run the expectations, upload reports (`--format junit`). Then a minimal recipe for the viewer's own API:
+- **Demo:** show the repository's CI file (since 2026-12-02 it is started by hand): build and start the server, wait for `/health`, run the expectations. For reports in your own pipeline, add `--format junit`. Then a minimal recipe for the viewer's own API:
   1. `clrsig generate openapi.yaml --dry-run` (the spec loads);
   2. `clrsig conform openapi.yaml -b $URL --env ci.yaml --negative` (server and probes);
   3. `clrsig diff openapi.yaml --against origin/main` (no breaking change);
   4. `clrsig run scenarios/ --spec openapi.yaml` (the business rules);
   5. `--baseline known.yaml` to adopt gradually.
 
-  AI agents can run step 2 through the clrsig MCP server's `conform` tool instead of the command line.
+  AI agents can run a Spec Conformance check through the clrsig MCP server's `conform` tool; it sends only `GET` and `HEAD` unless writes are allowed, so it is not the same run as step 2.
 - **Analogy:** an airport: ID check, security, boarding pass, each step catches different things.
 - **Limits:** CI needs a running test server and test data that resets (`POST /__admin/reset` in the practice server).
 - **Recap:** Which step catches a removed endpoint? Why pin the clrsig version? How do you adopt the tool on an API with many problems?
@@ -812,7 +812,7 @@ Each card gives the **goal**, the **problems** (numbers from Parts 1 and 2), the
 
 **Series instructions** (paste into the customize box of every Video or Audio Overview):
 
-> You are explaining API Contract Validation and Spec Conformance to working developers who have little testing background. Use simple, concrete language and short sentences. Explain each technical word once. Start with a short everyday story, then show the problem, why it hurts, and how the tool `clrsig` finds it. Use only facts that are in the selected sources. Quote the real `clrsig` output lines and the real fixture names (for example `/contract-fail/cases/resp-005-missing-required-field`). Do not invent commands, flags, check IDs or results. Say that results are for clrsig v0.11.0. End with the limits: what the tool does not see in this topic. End with three recap questions. Keep a friendly, calm tone. Do not read tables aloud; say the one point that matters.
+> You are explaining API Contract Validation and Spec Conformance to working developers who have little testing background. Use simple, concrete language and short sentences. Explain each technical word once. Start with a short everyday story, then show the problem, why it hurts, and how the tool `clrsig` finds it. Use only facts that are in the selected sources. Quote the real `clrsig` output lines and the real fixture names (for example `/contract-fail/cases/resp-005-missing-required-field`). Do not invent commands, flags, check IDs or results. Say that results are for clrsig v0.27.0. End with the limits: what the tool does not see in this topic. End with three recap questions. Keep a friendly, calm tone. Do not read tables aloud; say the one point that matters.
 
 **Episode focus** (add one line after the series instructions, taken from the episode card), for example:
 
@@ -846,11 +846,11 @@ Add the glossary (3.5) to every source so the words are explained in each episod
 ### 3.8 Recording the demos and checking the facts
 
 **Set up once**
-1. Install clrsig v0.13.4 (`scoop install clrsig`, `brew install fuvito/api-workbench/clrsig`, or the Docker image `ghcr.io/fuvito/api-workbench:v0.13.4`) and check `clrsig --version`.
+1. Install clrsig v0.27.0 (the [release](https://github.com/fuvito/api-workbench/releases/tag/v0.27.0) or the Docker image `ghcr.io/fuvito/api-workbench:v0.27.0`; `scoop install clrsig` and `brew install fuvito/api-workbench/clrsig` give the latest release) and check `clrsig --version`.
 2. Build and start the practice server: `docker build -t api-workbench-sandbox .` then `docker run --rm -p 8080:8080 api-workbench-sandbox`. Do **not** set `ADMIN_TOKEN` for the demos (the scenarios reset the server without a token).
 3. Use a large terminal font, a dark theme with high contrast, and show **one command and its output per screen**.
 4. Reset the server between demos: `curl -X POST http://localhost:8080/conform-fail/__admin/reset` (and `/ok/__admin/reset`).
-5. For slow fixtures, start the server with `-e LATENCY_SCALE=0.2` to shorten delays; say on screen that the real delays are longer. Timing results are only reliable in the container.
+5. Keep the server's delays at their default for timing demos: with `LATENCY_SCALE=0.2`, for example, `degrading-latency` never exceeds its 850 ms limit. Timing results are only reliable in the container.
 6. Windows: if you use Git Bash, set `MSYS_NO_PATHCONV=1` so paths such as `/latency/` are not rewritten.
 
 **Check the facts before you publish**
@@ -864,4 +864,4 @@ Add the glossary (3.5) to every source so the words are explained in each episod
 ### 3.9 After publishing
 
 - Keep the guide and the expectations in step: when a new clrsig release changes an answer, `check_expectations.py` fails; update the expectation, the guide, and re-record only the affected episode (the episode cards say which problems each one covers).
-- Pin the version in the video description: "Recorded with clrsig v0.13.4".
+- Pin the version in the video description: "Recorded with clrsig v0.27.0".

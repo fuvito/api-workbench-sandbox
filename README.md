@@ -71,7 +71,7 @@ uv run python scripts/check_expectations.py          # server running on :8080; 
 uv run python scripts/check_expectations.py --only resp-003-missing-required-header
 ```
 
-A plain run works too: `clrsig conform specs/contract-fail.yaml -b http://localhost:8080/contract-fail` reports 28 of 37 operations failing (the 37th is `/health`). (`clrsig` v0.7.1 silently skipped response validation for specs with `servers`, F-010, and needed a generated copy of the spec; that is fixed in v0.8.2.)
+A plain run works too: `clrsig conform specs/contract-fail.yaml -b http://localhost:8080/contract-fail` reports 27 of 37 operations failing (9 cases pass on purpose, and the 37th operation is `/health`). (`clrsig` v0.7.1 silently skipped response validation for specs with `servers`, F-010, and needed a generated copy of the spec; that is fixed in v0.8.2.)
 
 ## `conform-fail` cases
 

@@ -370,7 +370,7 @@ A feature is done only when:
 
 ## ClearSignal v0.15.0
 
-0.15.0 checks `format: uri` and `hostname`: `gap-format-uri` flipped from passing to CS-RESP-007, so 28 of 37 contract-fail operations fail and `--fail-fast` stops at the second.
+0.15.0 checks `format: uri` and `hostname`: `gap-format-uri` flipped from passing to CS-RESP-007, so 28 of 37 contract-fail operations fail (corrected 2026-12-02: it is 27; that commit already had 36 cases with 9 passing, plus `/health`) and `--fail-fast` stops at the second.
 
 - [x] Pin CI and the Action smoke test to `v0.15.0`.
 - [x] Update the expectations, the case table and the guide for `gap-format-uri`.

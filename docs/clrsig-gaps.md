@@ -1,6 +1,6 @@
 # What clrsig does not do, and where this repo stands on it
 
-A map of the things clrsig cannot cover (yet), so that when it learns one, the fixture is ready or its absence is a decision. Three kinds, because each is handled differently. Written 2026-11-22 for `clrsig` v0.8.5; the catalog gaps (CS-GAP-001 to 006 and 008 to 011) were rechecked 2026-11-24 with v0.11.0. Gaps and capabilities are checked against the catalog (`what-we-check.md`) and by running the fixtures, not assumed.
+A map of the things clrsig cannot cover (yet), so that when it learns one, the fixture is ready or its absence is a decision. Three kinds, because each is handled differently. Written 2026-11-22 for `clrsig` v0.8.5; the catalog gaps (CS-GAP-001 to 006 and 008 to 011) were rechecked 2026-11-24 with v0.11.0, and CS-GAP-005 again on 2026-12-02 with v0.27.0. Gaps and capabilities are checked against the catalog (`what-we-check.md`) and by running the fixtures, not assumed.
 
 ## 1. Gaps the catalog names (CS-GAP-001 to 011)
 
@@ -12,7 +12,7 @@ Each has a fixture pinned as "passes, because of CS-GAP-0xx". When clrsig closes
 | CS-GAP-002 | warn about extra properties on open schemas | `resp-010b-extra-property-open` | a strict mode reports it |
 | CS-GAP-003 | report a response header the spec never mentions | `gap-undeclared-header` | the case fails |
 | CS-GAP-004 | compare non-JSON bodies (XML and other types; CS-NC-009) | `resp-012-xml-valid`, `/features/report.csv` | a decoder exists |
-| CS-GAP-005 | a response-time limit per operation: since v0.8.8 `--max-response-time-for /prefix=ms` sets one per path prefix (the longest prefix wins, 0 = off); there is still no way to set one for a single method of a path | `latency-path-limit-*` cases (the prefix override), `gap-slow-response` (no limit given: passes) | a per-method limit exists |
+| CS-GAP-005 | fail on a response-time **trend** (a response that is getting slower but is still under the limit). Limits for a path prefix, a tag or a single operation exist (`--max-response-time-for`; the catalog redefined this gap, rechecked 2026-12-02 with v0.27.0) | `gap-slow-response` (no limit given: passes); no fixture pins a trend, and only the path-prefix form is pinned (`latency-path-limit-*`) | a trend can fail a run |
 | CS-GAP-006 | build XML request bodies (JSON, form, multipart are built) | `POST /features/xml-note` (the request goes out without a body: `the request body does not fit the spec: value is required but missing`) | the body is generated |
 | CS-GAP-008 | probe wrong, expired or under-privileged credentials (only "no credentials" is probed) | `/lenient/wrong-auth`, `/rules/protected`, `/features/credentials/*` (expired, unknown, read-only, writer tokens), scenario `ok-credentials-and-session.yaml` | probes for them are added |
 | CS-GAP-009 | more negative probes (wrong header or path types, boundaries, enums, unknown fields) | `/lenient/enum-and-boundary`, `/lenient/unknown-fields` | the probes exist |
