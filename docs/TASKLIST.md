@@ -535,3 +535,5 @@ The release adds read-only smoke scenarios (`init --smoke`, and in Start from a 
 - [x] Tried by hand: one operation failed with one environment and passed with another afterwards stays `Failing` in coverage, with the failing environment named.
 - [ ] CI starts only when asked (`gh workflow run CI -R fuvito/api-workbench-sandbox`). The Linux run with the released binary has not been started yet; this line stays open until it is.
 - [ ] The sandbox does not run the desktop app.
+
+Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.28.0`, started by hand (run `47060082711`), passed (`pytest` and the expectations). The CI line above that is still open is answered.
