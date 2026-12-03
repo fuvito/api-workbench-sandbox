@@ -537,3 +537,15 @@ The release adds read-only smoke scenarios (`init --smoke`, and in Start from a 
 - [ ] The sandbox does not run the desktop app.
 
 Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.28.0`, started by hand (run `47060082711`), passed (`pytest` and the expectations). The CI line above that is still open is answered.
+
+## ClearSignal v0.28.2
+
+v0.28.1 writes `label` and `matrix` path parameters in their style. v0.28.2 loads a published spec with harmless faults, writes large numbers in full, holds back only what uses a broken environment value, and no longer records or compares a baseline as if an unanswered operation had been checked.
+
+- [x] Pin CI and the Action smoke test to `v0.28.2`.
+- [x] With the **released** Windows `clrsig` v0.28.2 (installed with Scoop) on the maintainer's computer, 2026-12-03, against the Docker container (on port 18080, from a copy of this repository with the port replaced): `ok`, `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff` and 60 fuzzed specs came out as expected.
+- [x] New runs pinned: `run-002c`, `run-002d`, `run-052`, `run-053` in `conform-fail`, `a-published-specs-harmless-faults-are-warnings` in `ok`. All pass with v0.28.2; with v0.28.1 all but `run-002d` fail, as they should.
+- [x] F-039 retried by hand and closed.
+- [ ] The Linux run with the released binary (`gh workflow run CI`) is started after the push.
+- [ ] Not pinned: that `--write-baseline` leaves an existing file unchanged (only that it refuses), and large numbers. The sandbox does not run the desktop app.
+- [ ] After v0.28.3: pin that a baseline recorded while some operations do not answer keeps their earlier entries and warns, and that a variable name holding a secret value stays readable.

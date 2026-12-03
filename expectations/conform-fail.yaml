@@ -204,6 +204,35 @@ runs:
     exit: 1
     output: '(?s)unknown function \$noSuchFunction.*PASS\s+good step'
 
+  # CS-RUN-002, from clrsig 0.28.2: only what uses the broken value is held back.
+  - name: run-002c-a-bad-function-leaves-unrelated-operations-alone
+    check: CS-RUN-002
+    note: "v0.28.2: up to v0.28.1 the first operation was blamed for a value it does not use"
+    args: [conform, "{spec}", -b, "{fbase}", --env, "{root}/clrsig/environments/conform-fail-bad-function.yaml", --paths, "/health"]
+    exit: 0
+    output: 'PASSED'
+    not_output: 'noSuchFunction'
+  - name: run-002d-list-names-the-value-the-operation-uses
+    check: CS-RUN-002
+    note: "--list needs no server and names the value on the operation that uses it (held in v0.28.1 too)"
+    args: [conform, "{spec}", -b, "http://localhost:1", --env, "{root}/clrsig/environments/conform-fail-bad-function.yaml", --paths, "/requests/param-type", --list]
+    exit: 0
+    output: 'MISS[\s\S]*\{\{itemId\}\}'
+
+  # CS-RUN-052 and CS-RUN-053, from clrsig 0.28.2: baselines and a server that does not answer.
+  - name: run-052-no-baseline-is-written-when-nothing-answers
+    check: CS-RUN-052
+    note: "v0.28.2: up to v0.28.1 this recorded 'no response' for every operation and exited 0"
+    args: [conform, "{spec}", -b, "http://localhost:1", --write-baseline, "{root}/.pytest_cache/clrsig-unanswered-baseline.yaml"]
+    exit: 2
+    output: 'no baseline was written'
+  - name: run-053-no-answer-fixes-nothing
+    check: CS-RUN-053
+    note: "v0.28.2: the recorded violation of an unanswered operation is not listed as fixed"
+    args: [conform, "{spec}", -b, "http://localhost:1", --paths, "/health", --baseline, "{root}/clrsig/fixtures/baseline-health-problem.yaml"]
+    exit: 1
+    output: 'Baseline: 0 known, 1 new, 0 fixed'
+
   # CS-RUN-003: no response.
   - name: run-003-server-down-wrong-base-url
     check: CS-RUN-003

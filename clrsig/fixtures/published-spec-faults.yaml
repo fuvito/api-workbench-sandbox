@@ -1,0 +1,20 @@
+# DELIBERATELY FAULTY, in the two ways a published spec often is: a default that does not fit its
+# schema, and two paths that differ only in a parameter name (they share no method).
+openapi: 3.0.3
+info: { title: published-spec-faults, version: "1" }
+paths:
+  /files/{digest}:
+    get:
+      operationId: getFile
+      parameters: [{ name: digest, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: ok } }
+  /files/{id}:
+    delete:
+      operationId: deleteFile
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "204": { description: ok } }
+  /pages:
+    get:
+      operationId: listPages
+      parameters: [{ name: home, in: query, schema: { type: string, format: uri, default: "" } }]
+      responses: { "200": { description: ok } }

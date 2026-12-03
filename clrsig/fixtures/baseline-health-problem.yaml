@@ -1,0 +1,7 @@
+schemaVersion: "2"
+violations:
+    - operation: GET /health
+      check: CS-RESP-005
+      where: status
+      rule: property "status" is missing
+      summary: property "status" is missing

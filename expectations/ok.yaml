@@ -285,6 +285,13 @@ runs:
     exit: 1
     output: 'warning: \[step 1\] extract nothing: extracts "nope", but no later step uses \{\{nope\}\}'
 
+  - name: a-published-specs-harmless-faults-are-warnings
+    reference: null
+    note: "v0.28.2: a wrong default and twin paths that share no method no longer refuse the spec (CS-SPEC-003, CS-SPEC-005)"
+    args: [validate, --spec, "{root}/clrsig/fixtures/published-spec-faults.yaml"]
+    exit: 0
+    output: '(?=[\s\S]*CS-SPEC-003)(?=[\s\S]*CS-SPEC-005)'
+
   # ---- project file, setup scenario, changed operations, baseline guard (clrsig 0.9.1, 0.10.0) ----
   - name: config-show-reads-the-project-file
     reference: null
