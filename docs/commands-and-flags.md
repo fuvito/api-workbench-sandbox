@@ -15,6 +15,7 @@ Beyond the check catalog, the fixtures pin what each `clrsig` command and flag d
 | `config show`, `--config`, `clrsig.yaml` | v0.9.1: the project file supplies spec, environment, base URL and `readOnly`; `config show` says where each value comes from | `config-show-*`, `conform-from-the-project-file` (`clrsig/fixtures/project/`) |
 | `init --dry-run` | v0.9.1: lists what it would create | `init-dry-run-writes-nothing` |
 | `init --spec` | v0.13.0: names the values the spec needs and says they would be listed as comments | `init-lists-the-values-the-spec-needs` |
+| `init --smoke` | v0.28.0: says it would make one read-only scenario per tag, how many operations they cover and which are left out. The scenarios themselves are not run here (see F-039) | `init-smoke-says-what-it-covers` |
 | `conform --list` | v0.13.0: sends nothing (it runs against a closed port) and names the missing values; a flag that needs requests, such as `--negative`, is exit 2 | `conform-list-sends-nothing`, `conform-list-refuses-negative` |
 | an empty value in `conform` | v0.13.0: empty in a path value, bearer token, API key or basic user name is "not sent"; an empty basic password is sent (CS-GAP-013) | `conform-an-empty-*` |
 | `conform --paths` with a path parameter | v0.13.1: `{id}` and `{{id}}` select the same operations and negative probes (F-036) | `paths-with-a-parameter-written-*` |

@@ -523,3 +523,15 @@ The release adds Start from a spec in the desktop app, marks and shortens what a
 - [ ] The sandbox does not run the desktop app or `clrsig mcp`, so it does not test Start from a spec or the reply limits.
 
 Follow-up, 2026-12-02: the sandbox's Linux run with the released `v0.27.0`, started by hand (run `47045583045`), passed. The line above that asked for it is answered.
+
+## ClearSignal v0.28.0
+
+The release adds read-only smoke scenarios (`init --smoke`, and in Start from a spec) and keeps coverage results per environment.
+
+- [x] Pin CI and the Action smoke test to `v0.28.0`.
+- [x] With the **released** Windows `clrsig` v0.28.0 (its checksum checked against the published one) on the maintainer's computer, 2026-12-02, against the Docker container (on port 18080, from a copy of this repository with the port replaced): `ok`, `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff` and 60 fuzzed specs came out as expected. `pytest` on the host: 771 passed.
+- [x] New run pinned: `init-smoke-says-what-it-covers`.
+- [x] Tried by hand: smoke scenarios for `ok` passed (28 steps). For `contract-fail` and `conform-fail` they failed on deliberately broken operations; not every failure was compared with its case. For the OpenAPI features document, 3 of 12 steps failed: two are F-039 (open), one is an example id that is not seeded.
+- [x] Tried by hand: one operation failed with one environment and passed with another afterwards stays `Failing` in coverage, with the failing environment named.
+- [ ] CI starts only when asked (`gh workflow run CI -R fuvito/api-workbench-sandbox`). The Linux run with the released binary has not been started yet; this line stays open until it is.
+- [ ] The sandbox does not run the desktop app.

@@ -323,6 +323,12 @@ runs:
     args: [init, "{root}/.pytest_cache/clrsig-init-spec", --spec, "{spec}", --dry-run]
     exit: 0
     output: 'nothing was written[\s\S]*The spec needs: .*productId[\s\S]*would be listed'
+  - name: init-smoke-says-what-it-covers
+    reference: null
+    note: "v0.28.0: init --smoke makes read-only scenarios and says how many operations they cover"
+    args: [init, "{root}/.pytest_cache/clrsig-init-smoke", --spec, "{spec}", --smoke, --dry-run]
+    exit: 0
+    output: 'nothing was written[\s\S]*scenarios/smoke/products\.yaml[\s\S]*Smoke scenarios: 28 of 65 operations, GET and HEAD only[\s\S]*POST /products'
   - name: conform-an-empty-path-value-is-not-sent
     reference: CS-RUN-001
     note: "v0.13.0: before, /products/{{productId}} with an empty value was sent as /products/ and could pass"
