@@ -12,6 +12,93 @@ uv run pytest
 
 Environment variables: `PORT` (8080), `HOST` (127.0.0.1), `PUBLIC_BASE_URL`, `DRIFT` (0), `ADMIN_TOKEN`, `LATENCY_SCALE`.
 
+## Check whether it is running, and stop it
+
+Use this when starting fails because the port is in use. A server can keep running without a window you can see, or from another copy of the repository. Use the commands for your shell, and change the port in them if you changed `PORT`.
+
+On every system: if you can see the terminal the server runs in, press `Ctrl+C` there. `curl http://127.0.0.1:8080/ok/health` (`curl.exe` in Windows PowerShell) answering `{"status":"ok"}` shows that a sandbox is responding.
+
+### Windows (PowerShell)
+
+**Is it running?**
+
+```powershell
+$port = 8080
+$found = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+if (-not $found) { "nothing is listening on port $port" }
+$found | ForEach-Object { Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" } |
+  Format-List ProcessId, Name, CommandLine, CreationDate
+```
+
+The sandbox shows as `python.exe` with `-m app` at the end of `CommandLine`; the path in it tells you which copy of the repository it was started from.
+
+**Stop it**
+
+This stops the process on the port, but only if it was started with `-m app`:
+
+```powershell
+$port = 8080
+Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | ForEach-Object {
+  $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)"
+  if ($p.CommandLine -match '-m app(\s|$)') { Stop-Process -Id $p.ProcessId; "stopped process $($p.ProcessId)" }
+  else { "not stopped, port $port is used by: $($p.Name) $($p.CommandLine)" }
+}
+```
+
+`Stop-Process` ends the server at once, without waiting for requests in progress. The in-memory state is lost, as on any restart. Run the "Is it running?" commands again to confirm the port is free.
+
+### macOS and Linux (bash or zsh)
+
+**Is it running?** No output means that `lsof` sees nothing listening on the port.
+
+```sh
+port=8080
+lsof -nP -t -iTCP:$port -sTCP:LISTEN | while read -r pid; do
+  ps -ww -o pid=,lstart=,command= -p "$pid"
+  lsof -a -p "$pid" -d cwd -Fn | sed -n 's/^n/  started in: /p'
+done
+```
+
+**Stop it** (only if it was started with `-m app`):
+
+```sh
+port=8080
+lsof -nP -t -iTCP:$port -sTCP:LISTEN | while read -r pid; do
+  case "$(ps -ww -o command= -p "$pid")" in
+    *"-m app") kill "$pid" && echo "asked process $pid to stop" ;;
+    *) echo "not stopped, port $port is used by process $pid" ;;
+  esac
+done
+```
+
+`kill` sends `SIGTERM`, so the server finishes requests in progress before it exits. `lsof` shows only your own processes; if the port is in use and nothing is listed, run `sudo lsof -nP -iTCP:8080 -sTCP:LISTEN` to see who owns it. On Linux without `lsof`, `ss -ltnp 'sport = :8080'` shows the process ID.
+
+### Windows Command Prompt (cmd)
+
+```bat
+netstat -ano | findstr :8080 | findstr LISTENING
+```
+
+The last column is the process ID. Check what that process is before stopping it (replace `1234`):
+
+```bat
+powershell -NoProfile -Command "(Get-CimInstance Win32_Process -Filter 'ProcessId=1234').CommandLine"
+taskkill /PID 1234 /F
+```
+
+In Git Bash the same commands work, but write the `taskkill` options with two slashes: `taskkill //PID 1234 //F`.
+
+### Docker (any system)
+
+A container is not stopped by the commands above. Find it and stop it by its ID:
+
+```
+docker ps --filter "publish=8080"
+docker stop <container-id>
+```
+
+A server started inside WSL is stopped from inside WSL with the Linux commands.
+
 ## APIs
 
 | Family | Base path | Spec | Health | Reset |
@@ -161,7 +248,7 @@ No handler makes an outbound request from caller input: there is no HTTP client 
 - **Reset answers `401`:** `ADMIN_TOKEN` is set; send the bearer token, and export `ADMIN_TOKEN` for the runner.
 - **State looks wrong:** it is shared by every caller and lost on restart; reset the family first.
 - **A run reports a case mismatch after a `clrsig` upgrade:** an expectation that encodes a known bug flipped; see `docs/clrsig-findings.md` and update the expectation in the same change that bumps `CLRSIG_VERSION`.
-- **Port in use:** set `PORT`.
+- **Port in use:** see "Check whether it is running, and stop it", or set `PORT` to use another port.
 
 ## Known gaps and Cloud Run
 
