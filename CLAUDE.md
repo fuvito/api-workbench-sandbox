@@ -219,3 +219,21 @@ Update `docs/TASKLIST.md` as work is completed. Do not mark tasks complete witho
 - If the PRD, source notes, check catalog, and current code disagree, report the conflict and ask for a decision rather than silently choosing.
 - For new scope, explain why it is necessary and update PRD/task list before implementing.
 - At the end of a task, report files changed, tests run, results, and remaining decisions.
+
+## Related repositories
+
+These repositories belong to one project (github.com/fuvito) and are cloned side by side in the same folder, so each is reachable as `../<name>`:
+
+- `api-workbench`: the app: desktop and `clrsig`
+- `api-workbench-sandbox`: test targets for the app (this repository)
+- `api-workbench-failure-catalog`: deliberately broken APIs, checked against the app
+- `api-workbench-enterprise`: commercial edition
+- `api-workbench-web`: website; deployed by hand, so a push does not go live
+- `clrsig-project-notes`: course material and project notes
+
+When a change in one needs a change in another, make it there too, then commit and push it in that repository.
+
+- Pull first and follow that repository's own `CLAUDE.md` or `AGENTS.md`.
+- Commit only your own changes; leave files someone else has not committed.
+
+The `clear-signal*` repositories are a different project.
