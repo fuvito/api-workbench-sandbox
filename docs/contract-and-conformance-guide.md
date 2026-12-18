@@ -13,6 +13,8 @@ Written 2026-11-22 for developers, in plain language. Every example is a real fi
 
 Problem numbers (`P01`, `P02`, ...) are the same in Part 1 and Part 2, so you can jump between them.
 
+To show clrsig step by step with this sandbox (all the areas, including the experimental Agent Readiness), follow `docs/showcase.md`.
+
 ---
 
 ## Part 0: The basics in five minutes

@@ -129,6 +129,8 @@ clrsig agent-readiness http://localhost:8080/agent-poor/openapi.yaml     # exit 
 
 The specs are the ticket service of the Agent Readiness probe kit in `api-workbench-failure-catalog` (`agent-readiness/probe`), described well and poorly. The expected results are pinned in `expectations/agent-readiness.yaml`; this file needs clrsig v0.29.0 or later while the other expectations stay pinned to v0.28.6.
 
+A step-by-step demo that uses all of the above (seven steps, about ten minutes) is in `docs/showcase.md`.
+
 ## Run ClearSignal
 
 Start the server, then (the scenario resets the `ok` store itself; reset before a conform run):
