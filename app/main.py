@@ -1,4 +1,4 @@
-"""Application factory: one FastAPI app serving all three API families."""
+"""Application factory: one FastAPI app serving the three API families and the spec-only targets."""
 
 import json
 import logging
@@ -24,12 +24,19 @@ from app.ok.common import (
 from app.ok.ratelimit import RateLimited, rate_limited_handler
 from app.ok.security import Unauthorized, unauthorized_handler
 from app.seeds import conform_fail_seed, contract_fail_seed, ok_seed
+from app.spec_only import build_spec_only_router
 from app.store import Store
 
 FAMILIES = {
     "ok": ("/ok", "ok.yaml", ok_seed),
     "contract-fail": ("/contract-fail", "contract-fail.yaml", contract_fail_seed),
     "conform-fail": ("/conform-fail", "conform-fail.yaml", conform_fail_seed),
+}
+
+# Served spec and health only; no handlers, store or reset (see app/spec_only.py).
+SPEC_ONLY = {
+    "agent-ready": ("/agent-ready", "agent-readiness/ready.yaml"),
+    "agent-poor": ("/agent-poor", "agent-readiness/poor.yaml"),
 }
 
 logger = logging.getLogger("access")
@@ -43,6 +50,9 @@ if not logger.handlers:
 
 def family_of(path: str) -> str:
     for name, (prefix, _, _) in FAMILIES.items():
+        if path == prefix or path.startswith(prefix + "/"):
+            return name
+    for name, (prefix, _) in SPEC_ONLY.items():
         if path == prefix or path.startswith(prefix + "/"):
             return name
     return "-"
@@ -68,6 +78,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.include_router(build_contract_fail_router())
         elif name == "conform-fail":
             app.include_router(build_conform_fail_router(store))
+
+    for prefix, spec_file in SPEC_ONLY.values():
+        app.include_router(build_spec_only_router(prefix, spec_file, settings))
 
     app.add_exception_handler(ApiError, api_error_handler)
     app.add_exception_handler(TooManySlowRequests, too_many_slow_handler)

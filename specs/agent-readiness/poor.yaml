@@ -1,0 +1,353 @@
+# Agent Readiness target: the same ticket service, described poorly on purpose (meaningless
+# operation names, no summaries or descriptions, untyped parameters), plus ONE failure-level defect:
+# GET /tickets/search declares a request body (CS-AGENT-016). Everything else is warnings and notes.
+# Spec only: clrsig agent-readiness reads this file and sends no request, so the operations are not
+# implemented here. Expected result: "not ready", exit 1 (expectations/agent-readiness.yaml).
+openapi: "3.0.3"
+info:
+  title: "Tickets (POOR)"
+  version: "1"
+servers:
+  - url: http://localhost:8080
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: "http"
+      scheme: "bearer"
+paths:
+  "/tickets":
+    get:
+      operationId: "process"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "status"
+          in: "query"
+          required: false
+          schema: {}
+        - name: "limit"
+          in: "query"
+          required: false
+          schema:
+            type: "integer"
+        - name: "cursor"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+    post:
+      operationId: "manage"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+  "/tickets/search":
+    get:
+      operationId: "execute"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "q"
+          in: "query"
+          required: true
+          schema: {}
+  "/tickets/{ticketId}":
+    get:
+      operationId: "handle"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+    delete:
+      operationId: "perform"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+  "/tickets/{ticketId}/status":
+    patch:
+      operationId: "run"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+  "/tickets/{ticketId}/assignee":
+    put:
+      operationId: "action"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+  "/tickets/{ticketId}/comments":
+    get:
+      operationId: "apply"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+    post:
+      operationId: "submit"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "ticketId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+  "/users":
+    get:
+      operationId: "invoke"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "limit"
+          in: "query"
+          required: false
+          schema:
+            type: "integer"
+  "/users/{userId}":
+    get:
+      operationId: "call"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "userId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+  "/tickets/export":
+    post:
+      operationId: "operate"
+      responses:
+        "202":
+          description: "Accepted."
+          headers:
+            Location:
+              description: "Address to poll for the outcome."
+              schema:
+                type: "string"
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+  "/tickets/bulk-close":
+    post:
+      operationId: "dispatch"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              type: "object"
+  "/reports/ticket-stats":
+    get:
+      operationId: "trigger"
+      responses:
+        "200":
+          description: "Done."
+        "404":
+          description: "Error."
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  message:
+                    type: "string"
+                    description: "What went wrong."
+      parameters:
+        - name: "since"
+          in: "query"
+          required: true
+          schema: {}

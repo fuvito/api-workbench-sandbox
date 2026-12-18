@@ -540,6 +540,35 @@ def run_diffs(spec: dict) -> int:
     return failures
 
 
+def run_agent_readiness(spec: dict, base_url: str) -> int:
+    """Each target is read from its served address and from its file; both must give the exact findings."""
+    import collections
+
+    failures = 0
+    print(f"\nclrsig agent-readiness ({len(spec['targets'])} targets; the spec is read, no request is sent)")
+    for target in spec["targets"]:
+        problems = []
+        want = {k: v for k, v in target["findings"].items()}
+        for source in (f"{base_url}/{target['path']}/openapi.yaml", str(ROOT / target["file"])):
+            _, out, _ = clrsig("agent-readiness", source, "--format", "json")
+            report = load_json(out, source)
+            got = dict(collections.Counter(f"{f['id']}/{f['severity']}" for f in report.get("findings") or []))
+            if got != want:
+                problems.append(f"{source}: findings {dict(sorted(got.items()))}, expected {dict(sorted(want.items()))}")
+            if report.get("verdict") != target["verdict"]:
+                problems.append(f"{source}: verdict {report.get('verdict')}, expected {target['verdict']}")
+        for level, expected in target["exit"].items():
+            code, _, _ = clrsig("agent-readiness", str(ROOT / target["file"]), "--fail-on", level)
+            if code != expected:
+                problems.append(f"--fail-on {level}: exit {code}, expected {expected}")
+        e = target["exit"]
+        print(f"  {'ok  ' if not problems else 'FAIL'}  {target['path']:<14} {target['verdict']:<10} exit {e['failure']}/{e['warning']}")
+        for problem in problems:
+            print(f"        - {problem}")
+        failures += bool(problems)
+    return failures
+
+
 def run_impacts(spec: dict) -> int:
     failures = 0
     print(f"\nclrsig impact ({len(spec['impacts'])} cases)")
@@ -789,6 +818,17 @@ def main() -> int:
             return print_diff_table(spec)
         print(f"{clrsig('--version')[1].strip()}  |  {args.expectations}  |  no server needed")
         failures = run_diffs(spec) + run_impacts(spec)
+        print(f"\n{'ALL AS EXPECTED' if not failures else str(failures) + ' MISMATCH(ES)'}")
+        return 1 if failures else 0
+    if spec.get("family") == "agent-readiness":  # spec only: the server serves it, no operation is called
+        version = clrsig("--version")[1].strip()
+        have = tuple(int(x) for x in re.findall(r"\d+", version.split("-")[0])[:3])
+        need = tuple(int(x) for x in spec["requires"].split("."))
+        print(f"{version}  |  {args.expectations}  |  {args.base_url}")
+        if have < need:
+            print(f"FAIL  this file needs clrsig {spec['requires']} or later")
+            return 1
+        failures = run_agent_readiness(spec, args.base_url)
         print(f"\n{'ALL AS EXPECTED' if not failures else str(failures) + ' MISMATCH(ES)'}")
         return 1 if failures else 0
     if args.table:

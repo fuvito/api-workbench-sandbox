@@ -24,6 +24,7 @@ permissions:
 
 env:
   CLRSIG_VERSION: v0.28.6         # the released clrsig the expectations are written for
+  AGENT_READINESS_CLRSIG_VERSION: v0.29.0   # agent-readiness exists from this release on
   UV_VERSION: "0.11.31"
 
 jobs:
@@ -86,7 +87,7 @@ jobs:
 
       - name: Wait for readiness
         run: |
-          for family in ok contract-fail conform-fail; do
+          for family in ok contract-fail conform-fail agent-ready agent-poor; do
             for i in $(seq 1 60); do
               curl -fsS "http://localhost:8080/$family/health" >/dev/null && break
               [ "$i" = 60 ] && { docker logs awbs; echo "$family never became ready"; exit 1; }
@@ -106,6 +107,18 @@ jobs:
         run: uv run python scripts/check_expectations.py --expectations expectations/conform-fail.yaml
       - name: spec diffs and impact (no server)
         run: uv run python scripts/check_expectations.py --expectations expectations/diff.yaml
+      - name: Agent Readiness (spec only; needs clrsig 0.29.0 or later)
+        run: |
+          if [ "${{ matrix.clrsig }}" = released ]; then
+            mkdir -p "$RUNNER_TEMP/ar"
+            gh release download "$AGENT_READINESS_CLRSIG_VERSION" -R fuvito/api-workbench -p clrsig-linux-amd64 -O "$RUNNER_TEMP/ar/clrsig"
+            chmod +x "$RUNNER_TEMP/ar/clrsig"
+            export PATH="$RUNNER_TEMP/ar:$PATH"
+          fi
+          clrsig --version
+          uv run python scripts/check_expectations.py --expectations expectations/agent-readiness.yaml
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: random specs (no server)
         run: uv run python scripts/fuzz_specs.py --start 1 --count 60
 

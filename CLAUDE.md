@@ -22,7 +22,7 @@ Read `docs/PRD.md` and `docs/TASKLIST.md` before making substantial changes. The
 ## Product invariants
 
 1. One repository, one program, one process, one listening port.
-2. Serve three API families under distinct path prefixes:
+2. Serve three API families under distinct path prefixes (the spec-only targets of 11 are not families):
    - `/ok`
    - `/contract-fail`
    - `/conform-fail`
@@ -34,6 +34,7 @@ Read `docs/PRD.md` and `docs/TASKLIST.md` before making substantial changes. The
 8. No database, external service, authentication provider, migrations, or real business domain.
 9. Runtime data is in memory and is intentionally lost on process restart or instance replacement.
 10. Local behavior is the primary baseline; Cloud Run is a later deployment target.
+11. Besides the three families, the same process serves two **spec-only targets** for Agent Readiness (owner decision, 2026-12-18): `/agent-ready` and `/agent-poor`, each with `/health` and `/openapi.yaml` only. They are not API families: no operation, no store, no reset, no `__admin` route. `clrsig agent-readiness` reads a spec and sends no request. Their expectations (`expectations/agent-readiness.yaml`) need clrsig v0.29.0 or later; the other expectations stay pinned to v0.28.6.
 
 ## ClearSignal problems are not worked around here
 

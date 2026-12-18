@@ -1,0 +1,46 @@
+# Expected `clrsig agent-readiness` results for the two spec-only Agent Readiness targets.
+#
+# Agent Readiness (experimental) reads a spec and sends no request. Each target is a spec served by
+# this server at /<path>/openapi.yaml, with the same file in specs/agent-readiness/. The runner
+# reads it from the served address (so the serving is tested too) and from the file, and expects the
+# same result. `findings` is the exact count per check and level; `exit` is the exit code at each
+# --fail-on level.
+#
+# Run: uv run python scripts/check_expectations.py --expectations expectations/agent-readiness.yaml
+#
+# Needs clrsig v0.29.0 or later (the release that added `agent-readiness`); the rest of the
+# expectations stay pinned to v0.28.6. Do not edit a spec to change an expectation.
+
+format: 1
+family: agent-readiness
+requires: "0.29.0"
+
+targets:
+  # Well described: only the two background notes (020, 021) that every spec gets.
+  - path: agent-ready
+    file: specs/agent-readiness/ready.yaml
+    verdict: ready
+    findings:
+      { CS-AGENT-020/note: 1, CS-AGENT-021/note: 4 }
+    exit: { failure: 0, warning: 0 }
+
+  # Described poorly on purpose, plus one failure-level defect (a GET that declares a request body).
+  # At the default --fail-on failure that defect is what fails the run; at --fail-on warning the
+  # 51 warnings would fail it as well.
+  - path: agent-poor
+    file: specs/agent-readiness/poor.yaml
+    verdict: not-ready
+    findings:
+      CS-AGENT-001/warning: 8
+      CS-AGENT-002/warning: 14
+      CS-AGENT-003/warning: 14
+      CS-AGENT-004/warning: 6
+      CS-AGENT-005/warning: 3
+      CS-AGENT-006/warning: 6
+      CS-AGENT-007/note: 2
+      CS-AGENT-008/note: 7
+      CS-AGENT-016/failure: 1
+      CS-AGENT-017/note: 1
+      CS-AGENT-020/note: 1
+      CS-AGENT-021/note: 4
+    exit: { failure: 1, warning: 1 }

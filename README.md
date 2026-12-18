@@ -1,6 +1,6 @@
 # api-workbench-sandbox
 
-ClearSignal test targets: three REST API families served by one FastAPI process on one port, used to test API Contract Validation and Spec Conformance. A test fixture, not a production API. See `docs/PRD.md` and `docs/TASKLIST.md`.
+ClearSignal test targets: three REST API families (plus two spec-only Agent Readiness targets) served by one FastAPI process on one port, used to test API Contract Validation and Spec Conformance. A test fixture, not a production API. See `docs/PRD.md` and `docs/TASKLIST.md`.
 
 ## Run locally
 
@@ -113,6 +113,22 @@ It serves a third document, `GET /ok/openapi-features.yaml` (`specs/ok-features.
 
 Reset returns `204` and is not declared in the public specs. When `ADMIN_TOKEN` is set, reset and `GET <prefix>/__admin/state` need `Authorization: Bearer <ADMIN_TOKEN>`. State is in memory, shared by all callers, and lost on restart.
 
+## Agent Readiness targets (spec only, experimental)
+
+Two further paths serve a spec and a health route and nothing else. `clrsig agent-readiness` (v0.29.0 or later, experimental) reads a spec and sends no request, so these are not API families: no operation is implemented, there is no store and no reset route, and the operations the specs describe answer `404`.
+
+| Target | Spec | Result with `clrsig agent-readiness` |
+|---|---|---|
+| agent-ready | `GET /agent-ready/openapi.yaml` (`specs/agent-readiness/ready.yaml`) | "ready as far as a spec can show": 5 notes, exit 0 |
+| agent-poor | `GET /agent-poor/openapi.yaml` (`specs/agent-readiness/poor.yaml`) | "not ready": 1 failure (a `GET` that declares a request body, CS-AGENT-016), 51 warnings, 15 notes; exit 1 |
+
+```
+clrsig agent-readiness http://localhost:8080/agent-ready/openapi.yaml    # exit 0
+clrsig agent-readiness http://localhost:8080/agent-poor/openapi.yaml     # exit 1 (the failure); with --fail-on warning the warnings fail it too
+```
+
+The specs are the ticket service of the Agent Readiness probe kit in `api-workbench-failure-catalog` (`agent-readiness/probe`), described well and poorly. The expected results are pinned in `expectations/agent-readiness.yaml`; this file needs clrsig v0.29.0 or later while the other expectations stay pinned to v0.28.6.
+
 ## Run ClearSignal
 
 Start the server, then (the scenario resets the `ok` store itself; reset before a conform run):
@@ -142,6 +158,7 @@ uv run python scripts/check_expectations.py --expectations expectations/ok-featu
 uv run python scripts/check_expectations.py --expectations expectations/contract-fail.yaml
 uv run python scripts/check_expectations.py --expectations expectations/conform-fail.yaml   # about 2 minutes
 uv run python scripts/check_expectations.py --expectations expectations/diff.yaml           # no server
+uv run python scripts/check_expectations.py --expectations expectations/agent-readiness.yaml  # needs clrsig 0.29.0 or later
 uv run python scripts/fuzz_specs.py --count 60                                             # random specs, no server
 ```
 
