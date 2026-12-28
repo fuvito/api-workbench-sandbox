@@ -597,3 +597,4 @@ A scenario spec check now leaves a step to another server than `baseUrl` or the 
 
 - [x] Pin CI and the Action smoke test to `v0.32.0`.
 - [x] With the **released** Windows `clrsig` v0.32.0 (checksum verified) on the maintainer's computer, 2026-12-28, against the server run directly (not the container): `ok`, `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff`, `agent-readiness` and 60 random specs all as expected. `pytest`: 776 passed, 1 timing test of the slow-body case failed on Windows.
+- [x] CI on Linux with the released `v0.32.0` against the Docker container (run 52246117677: `pytest` and every expectation file) and the Action smoke test (run 52246121903) passed, 2026-12-28.
