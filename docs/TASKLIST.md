@@ -590,3 +590,10 @@ v0.28.5 changes only the desktop app (the Spec Report page). `clrsig` is unchang
 
 - [x] Pin CI and the Action smoke test to `v0.30.0` (one pin now, Agent Readiness included).
 - [x] CI on Linux with the released `v0.30.0` against the Docker container (run 51887742059: `pytest` and every expectation file) and the Action smoke test (run 51887744481) passed, 2026-12-25. Not run on the maintainer's computer (Docker was not running).
+
+## ClearSignal v0.32.0
+
+A scenario spec check now leaves a step to another server than `baseUrl` or the spec's servers unchecked; no expectation here changed by it.
+
+- [x] Pin CI and the Action smoke test to `v0.32.0`.
+- [x] With the **released** Windows `clrsig` v0.32.0 (checksum verified) on the maintainer's computer, 2026-12-28, against the server run directly (not the container): `ok`, `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff`, `agent-readiness` and 60 random specs all as expected. `pytest`: 776 passed, 1 timing test of the slow-body case failed on Windows.
