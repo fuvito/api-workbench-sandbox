@@ -598,3 +598,10 @@ A scenario spec check now leaves a step to another server than `baseUrl` or the 
 - [x] Pin CI and the Action smoke test to `v0.32.0`.
 - [x] With the **released** Windows `clrsig` v0.32.0 (checksum verified) on the maintainer's computer, 2026-12-28, against the server run directly (not the container): `ok`, `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff`, `agent-readiness` and 60 random specs all as expected. `pytest`: 776 passed, 1 timing test of the slow-body case failed on Windows.
 - [x] CI on Linux with the released `v0.32.0` against the Docker container (run 52246117677: `pytest` and every expectation file) and the Action smoke test (run 52246121903) passed, 2026-12-28.
+
+## ClearSignal v0.33.0
+
+A GET or HEAD now takes a path id from the spec's example when nothing else gives one, so `ok`'s `conform --list` has 38 operations ready, 25 before. One expectation changed by it (`conform-list-sends-nothing`).
+
+- [x] Pin CI and the Action smoke test to `v0.33.0`.
+- [x] With the **released** Windows `clrsig` v0.33.0 (checksum verified) on the maintainer's computer, 2026-12-28, against the server run directly (not the container): `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff` and `agent-readiness` as expected; `ok` had the one change above.

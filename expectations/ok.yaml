@@ -341,10 +341,10 @@ runs:
   # ---- what a run needs, and empty values (clrsig 0.13.0) ----
   - name: conform-list-sends-nothing
     reference: null
-    note: "v0.13.0: --list needs no server (the port is closed) and names what is missing; exit 0"
+    note: "v0.13.0: --list needs no server (the port is closed) and names what is missing; exit 0. From v0.33.0 a GET takes a path id from the spec's example, so 38 are ready (25 before)"
     args: [conform, "{spec}", -b, "http://localhost:1", --list]
     exit: 0
-    output: 'Nothing was sent\.[\s\S]*65 operations\s+·\s+25 ready\s+·\s+40 would not be sent\s+·\s+0 skipped[\s\S]*Missing: '
+    output: 'Nothing was sent\.[\s\S]*65 operations\s+·\s+38 ready\s+·\s+27 would not be sent\s+·\s+0 skipped[\s\S]*Missing: '
   - name: conform-list-refuses-negative
     reference: null
     note: "v0.13.0: a flag that only matters when requests are sent is a usage error"
