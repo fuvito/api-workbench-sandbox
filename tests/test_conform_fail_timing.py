@@ -258,9 +258,9 @@ async def test_hang_and_slow_headers_wait_before_answering(client, slept):
 
 async def test_slow_body_trickles_one_byte_at_a_time(client, slept):
     r = await client.get(f"{P}/timeout/slow-body")
-    assert len(r.content) == 50 == int(r.headers["content-length"])
+    assert len(r.content) == 75 == int(r.headers["content-length"])
     assert json.loads(r.content)["ok"] is True
-    assert slept == [0.2] * 49  # a wait before every byte but the first (10 s in all)
+    assert slept == [0.2] * 74  # a wait before every byte but the first (15 s in all)
 
 
 async def test_truncated_body_declares_more_than_it_sends(client):

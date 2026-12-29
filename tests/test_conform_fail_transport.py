@@ -83,9 +83,9 @@ def test_slow_body_sends_headers_first_and_then_trickles(live):
         headers_at = time.time() - started
         body = b"".join(response.iter_raw())
     total = time.time() - started
-    assert response.status_code == 200 and len(body) == 50 and json.loads(body)["ok"] is True
+    assert response.status_code == 200 and len(body) == 75 and json.loads(body)["ok"] is True
     assert headers_at < 0.5 * total  # the headers did not wait for the body
-    assert total >= 0.05  # 49 waits of 2 ms (0.2 s x 0.01 scale), so it is not instant
+    assert total >= 0.05  # 74 waits of 2 ms (0.2 s x 0.01 scale), so it is not instant
 
 
 def test_hang_outlasts_a_short_client_timeout():

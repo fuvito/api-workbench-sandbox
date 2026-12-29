@@ -25,7 +25,7 @@ from app.store import Store
 SLOW_MS = 15_000  # longer than ClearSignal's default 10 s timeout (times LATENCY_SCALE)
 HANG_MS = 30_000  # "never answers": bounded at the 30 s ceiling, then gives up with a normal answer
 SLOW_HEADERS_MS = 4_000
-SLOW_BODY_BYTES, SLOW_BODY_INTERVAL_MS = 50, 200  # headers at once, then 50 bytes at 5 per second (10 s)
+SLOW_BODY_BYTES, SLOW_BODY_INTERVAL_MS = 75, 200  # headers at once, then 75 bytes at 5 per second (15 s, past ClearSignal's 10 s)
 TRUNCATED_DECLARED, TRUNCATED_SENT = 1000, 100
 AFTER_WRITE_MS = 15_000
 FLAKY_EVERY = 3  # every 3rd call fails

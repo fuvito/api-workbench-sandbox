@@ -165,7 +165,7 @@ Legend: `- [ ]` Not started · `- [x]` Complete
 - [x] Implement jitter latency (a seeded sequence per call number, so a run after reset repeats exactly: 160, 906, 477, 477, 507, 264 ms with the defaults).
 - [x] Implement degrading latency and reset behavior (100 ms, then +300 ms per call, capped at 5 s; reset restarts it).
 - [x] Implement hanging request within hosting limits (`/timeout/hang`: 30 s times `LATENCY_SCALE`, then gives up; local only).
-- [x] Implement slow headers (`/timeout/slow-headers`, 4 s) and slow body (`/timeout/slow-body`: headers at once, 50 bytes at 5 per second); local only.
+- [x] Implement slow headers (`/timeout/slow-headers`, 4 s) and slow body (`/timeout/slow-body`: headers at once, 50 bytes at 5 per second); local only. Made 75 bytes (15 s) on 2026-12-28: at 10 s it sat on `clrsig`'s default time limit and a run could count it either way.
 - [x] Implement truncated body (declares 1000 bytes, sends 100; CS-RUN-003, not CS-RESP-008) and connection reset (a TCP reset through the live server's own connection); local only.
 - [x] Implement write-then-timeout behavior (`POST /timeout/after-write`: the record is stored, the answer comes 15 s later; shown by a scenario).
 - [x] Implement unavailable (`503` with `Retry-After`) and unavailable-then-OK (503 for the first 2 calls after reset) cases.

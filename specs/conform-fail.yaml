@@ -710,7 +710,7 @@ paths:
       tags: [instability]
       summary: Sends headers at once, then trickles the body
       description: >
-        50 bytes at 5 per second, 10 seconds in all (times LATENCY_SCALE). Local only until verified on Cloud Run.
+        75 bytes at 5 per second, 15 seconds in all (times LATENCY_SCALE). Local only until verified on Cloud Run.
       responses:
         "200":
           description: A correct answer, if one ever arrives
