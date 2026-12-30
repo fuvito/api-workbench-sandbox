@@ -131,6 +131,8 @@ The specs are the ticket service of the Agent Readiness probe kit in `api-workbe
 
 A step-by-step demo that uses all of the above (seven steps, about ten minutes) is in `docs/showcase.md`.
 
+The practice files for the Agent Readiness course are in [course/agent-readiness](course/agent-readiness/).
+
 ## Run ClearSignal
 
 Start the server, then (the scenario resets the `ok` store itself; reset before a conform run):

@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: Corner Shop
+  version: '1'
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: List the products for sale
+      description: Returns the products in the shop catalogue. Use it to find the id of a product before
+        ordering it.
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        description: How many products to return, 1 to 100.
+      responses:
+        '200':
+          description: The products.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    name:
+                      type: string
+                    price:
+                      type: number
+        default:
+          description: What went wrong.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List the customer's orders
+      description: Returns the orders this customer has placed. Use it to see what was bought, or to find
+        an order id.
+      responses:
+        '200':
+          description: The orders.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      format: uuid
+                    productId:
+                      type: string
+                      format: uuid
+                    qty:
+                      type: integer
+                    createdAt:
+                      type: string
+        default:
+          description: What went wrong.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+    post:
+      operationId: createOrder
+      summary: Place a new order
+      description: Orders one product in the given quantity. The customer is charged when the order is
+        placed.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - productId
+              - qty
+              properties:
+                productId:
+                  type: string
+                  format: uuid
+                  description: The product to order, from listProducts.
+                qty:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  description: How many to order.
+      responses:
+        '201':
+          description: The new order.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  productId:
+                    type: string
+                    format: uuid
+                  qty:
+                    type: integer
+                  createdAt:
+                    type: string
+        default:
+          description: What went wrong.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+  /orders/{id}:
+    delete:
+      operationId: deleteOrder
+      summary: Delete an order
+      description: Deletes one order.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 'The order to delete: the id returned by listOrders or createOrder.'
+      responses:
+        '204':
+          description: Deleted.
+        default:
+          description: What went wrong.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string

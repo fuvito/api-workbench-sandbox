@@ -1,0 +1,63 @@
+openapi: 3.0.3
+info:
+  title: Corner Shop
+  version: '1'
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: List the products for sale
+      description: Returns the products in the shop catalogue. Use it to find the id of a product before
+        ordering it.
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+  /orders:
+    get:
+      operationId: listOrders
+      summary: List the customer's orders
+      description: Returns the orders this customer has placed. Use it to see what was bought, or to find
+        an order id.
+      responses:
+        '200':
+          description: OK
+    post:
+      operationId: createOrder
+      summary: Place a new order
+      description: Orders one product in the given quantity. The customer is charged when the order is
+        placed.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - productId
+              - qty
+              properties:
+                productId:
+                  type: string
+                qty:
+                  type: integer
+      responses:
+        '201':
+          description: OK
+  /orders/{id}:
+    delete:
+      operationId: deleteOrder
+      summary: Delete an order
+      description: Deletes one order.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: OK

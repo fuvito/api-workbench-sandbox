@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: Town Library
+  version: "1"
+paths:
+  /books:
+    get:
+      operationId: getData
+      summary: Search the catalogue
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: How many books to return.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The books.
+        default:
+          description: What went wrong.
+  /books/{bookId}:
+    get:
+      operationId: getBook
+      summary: Show one book
+      description: Returns one book and when it is due back.
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The book.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  title:
+                    type: string
+                  dueDate:
+                    type: string
+  /loans:
+    post:
+      operationId: createLoan
+      summary: Reserve a book
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                  description: The book to reserve, from the catalogue search.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: The same value on a retry, so that one book is not reserved twice.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Reserved.

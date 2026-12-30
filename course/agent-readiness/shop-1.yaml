@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: Corner Shop
+  version: "1"
+paths:
+  /products:
+    get:
+      operationId: list
+      summary: List
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+  /orders:
+    get:
+      operationId: list2
+      summary: List
+      responses:
+        "200":
+          description: OK
+    post:
+      operationId: post
+      summary: New
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, qty]
+              properties:
+                productId:
+                  type: string
+                qty:
+                  type: integer
+      responses:
+        "201":
+          description: OK
+  /orders/{id}:
+    delete:
+      operationId: remove
+      summary: Remove
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: OK
