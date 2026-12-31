@@ -9,7 +9,7 @@ NEW = "2026-07-28"
 OLD = "2025-11-25"
 
 
-def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False):
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -60,11 +60,19 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
                 reply["result"] = {
                     "resultType": "complete",
                     "supportedVersions": [NEW],
-                    "capabilities": {},
+                    "capabilities": {"tools": {}, "resources": {}} if claims else {},
                     "ttlMs": 0,
                     "cacheScope": "private",
                     "_meta": {"io.modelcontextprotocol/serverInfo": info},
                 }
+                self.send(200, reply)
+            elif claims and method == "tools/list":
+                # an argument another agent cannot fill in: no type, no description
+                reply["result"] = {"tools": [{"name": "find_order", "description": "Finds one order.", "inputSchema": {"type": "object", "properties": {"id": {}}}}]}
+                self.send(200, reply)
+            elif claims and method == "prompts/list":
+                # answered, although it is not declared
+                reply["result"] = {"prompts": [{"name": "chase_order"}]}
                 self.send(200, reply)
             elif careless:
                 reply["result"] = {}

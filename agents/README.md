@@ -41,6 +41,7 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpold` | 50071 | The `initialize` handshake, a session, answers as an event stream | answers as MCP, "not 2026-07-28" |
 | `mcpauth` | 50072 | Asks for `Bearer sandbox-test-token` | `CS-MCP-014` without it; passes with `--header-env Authorization=VARIABLE` |
 | `mcpcareless` | 50073 | Accepts any `Origin` and answers any method | `CS-MCP-010` and `CS-MCP-015` (warnings) |
+| `mcpclaims` | 50074 | Declares tools and resources, has no resource list, lists an undeclared prompt, and a tool argument with no type | `CS-MCP-016` (tools hold, resources do not), `CS-DISC-002` and `CS-DISC-003` |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
@@ -56,5 +57,6 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `a2aauth` | 50083 | Asks for `Bearer sandbox-test-token` (the card is public) | `CS-A2A-016` without it; passes with `--header-env Authorization=VARIABLE` |
 | `a2acareless` | 50084 | Card at the old path, no description, an undescribed skill, asks to sign in and does not check | `CS-A2A-008` (failure); `009`, `010`, `017` (warnings) |
 | `a2aelsewhere` | 50085 | The card names `localhost` in place of `127.0.0.1` | `CS-A2A-011`; `--send` gives `CS-A2A-022` without `--allow-host` |
+| `a2aclaims` | 50086 | Claims streaming, push notifications and an extended card; only push notifications is true | `CS-DISC-001` |
 
 With `--send` the text chooses the reply: `fail` gives a failed task (`CS-A2A-024`), `ask` one that waits for input (`CS-A2A-026`), `slow` no reply for 15 seconds (`CS-A2A-025` with `--timeout 2s`), anything else is echoed. The `web` agent (50054) has no card: `CS-A2A-004`.

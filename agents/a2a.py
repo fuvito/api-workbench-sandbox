@@ -9,7 +9,7 @@ TOKEN = "sandbox-test-token"  # public test value
 SLOW_SECONDS = 15
 
 
-def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False):
+def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -43,6 +43,8 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 card.update(url=url, preferredTransport=binding, protocolVersion="0.3.0")
             else:
                 card["supportedInterfaces"] = [{"url": url, "protocolBinding": binding, "protocolVersion": "1.0"}]
+            if claims:
+                card["capabilities"] = {"streaming": True, "pushNotifications": True, "extendedAgentCard": True}
             if token or careless:
                 card["securitySchemes"] = {"bearer": {"httpAuthSecurityScheme": {"scheme": "Bearer"}}}
                 card["securityRequirements"] = [{"bearer": []}]
@@ -86,6 +88,13 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 reply["result"] = result(body["params"]["message"])
             elif body["method"] == ("tasks/get" if old else "GetTask"):
                 reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
+            elif claims and body["method"] == "SubscribeToTask":
+                # it claims streaming and has none
+                reply["error"] = {"code": -32004, "message": "Unsupported operation"}
+            elif claims and body["method"] == "GetTaskPushNotificationConfig":
+                reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
+            elif claims and body["method"] == "GetExtendedAgentCard":
+                reply["error"] = {"code": -32007, "message": "Extended agent card not configured"}
             else:
                 reply["error"] = {"code": -32601, "message": "method not found"}
             self.send(200, reply)
