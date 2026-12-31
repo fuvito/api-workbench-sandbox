@@ -12,6 +12,17 @@ uv run pytest
 
 Environment variables: `PORT` (8080), `HOST` (127.0.0.1), `PUBLIC_BASE_URL`, `DRIFT` (0), `ADMIN_TOKEN`, `LATENCY_SCALE`.
 
+## Run the test agents
+
+The test agents in `agents/` are targets for ClearSignal's Agent Interoperability checks (gRPC, MCP and A2A). They are separate from the REST program above and run beside it, one port each (50051 to 50085), on `127.0.0.1` only. Run them in a second terminal:
+
+```
+uv run --group agents python -m agents          # all of them
+uv run --group agents python -m agents good     # one
+```
+
+`Ctrl+C` stops them. The stop commands in the next section are for the REST server only. The ports, what each agent does and what `clrsig` should report are in [agents/README.md](agents/README.md).
+
 ## Check whether it is running, and stop it
 
 Use this when starting fails because the port is in use. A server can keep running without a window you can see, or from another copy of the repository. Use the commands for your shell, and change the port in them if you changed `PORT`.
