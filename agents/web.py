@@ -16,6 +16,21 @@ SPEC = {
 }
 
 
+# the same faults in a published spec
+FAULTY_SPEC = {
+    "openapi": "3.0.3",
+    "info": {"title": "Sandbox bookings", "version": "1"},
+    "paths": {"/api": {"post": {
+        "requestBody": {"content": {"application/json": {"schema": {"type": "object", "properties": {
+            "orderId": {"type": "integer"},
+            "parcels": {"type": "integer", "default": "one"},
+            "createdAt": {"type": "string"},
+        }}}}},
+        "responses": {"200": {"description": "ok"}},
+    }}},
+}
+
+
 def _start(handler):
     def start(port: int):
         server = ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -31,7 +46,7 @@ def _start(handler):
     return start
 
 
-def rest(port: int, *, token: bool = False, careless: bool = False):
+def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool = False):
     class Handler(BaseHTTPRequestHandler):
         # no version in the Server header, unless the agent is careless
         server_version = "sandbox/1.0.0" if careless else "sandbox"
@@ -59,7 +74,7 @@ def rest(port: int, *, token: bool = False, careless: bool = False):
             elif token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
                 self.send(401, {"title": "Unauthorized"}, "application/problem+json", [("WWW-Authenticate", "Bearer")])
             elif self.path == "/openapi.json":
-                self.send(200, SPEC)
+                self.send(200, FAULTY_SPEC if faulty else SPEC)
             elif self.path in ("/", "/api"):
                 self.send(200, {"orders": [{"id": "1", "status": "shipped"}]})
             else:

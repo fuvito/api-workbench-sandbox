@@ -42,6 +42,7 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpauth` | 50072 | Asks for `Bearer sandbox-test-token` | `CS-MCP-014` without it; passes with `--header-env Authorization=VARIABLE` |
 | `mcpcareless` | 50073 | Accepts any `Origin` and answers any method | `CS-MCP-010` and `CS-MCP-015` (warnings) |
 | `mcpclaims` | 50074 | Declares tools and resources, has no resource list, lists an undeclared prompt, and a tool argument with no type | `CS-MCP-016` (tools hold, resources do not), `CS-DISC-002` and `CS-DISC-003` |
+| `mcpschema` | 50075 | A tool with a wrong default, a broken reference, a date with no format and a number as identifier | `CS-SCHEMA-001`, `002`, `005`, `006` |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
@@ -66,6 +67,7 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `rest` | 50090 | JSON API at `/api` with a spec at `/openapi.json` | only `CS-REST-007` (not encrypted) |
 | `restcareless` | 50091 | The same page for every path, with a version header | `CS-REST-012`, `014`, `015` |
 | `restauth` | 50092 | Asks for `Bearer sandbox-test-token` | `CS-REST-011` with a wrong token |
+| `restschema` | 50093 | A spec with a wrong default and a date with no format | `CS-SCHEMA-001`, `005`, `006` |
 | `ws` | 50095 | Echoes text, refuses foreign web pages | only `CS-WS-007` (not encrypted) |
 | `wscareless` | 50096 | Accepts any web page and answers no ping | `CS-WS-010` and `CS-WS-012` |
 | `wsauth` | 50097 | Asks for `Bearer sandbox-test-token` | `CS-WS-011` without it |

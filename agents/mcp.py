@@ -9,7 +9,19 @@ NEW = "2026-07-28"
 OLD = "2025-11-25"
 
 
-def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False):
+# each property is wrong, or unclear, in one way
+FAULTY = {
+    "type": "object",
+    "properties": {
+        "orderId": {"type": "integer", "description": "The order."},
+        "parcels": {"type": "integer", "description": "How many.", "default": "one"},
+        "createdAt": {"type": "string", "description": "When it was booked."},
+        "address": {"$ref": "#/$defs/Address", "description": "Where to."},
+    },
+}
+
+
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -60,11 +72,14 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
                 reply["result"] = {
                     "resultType": "complete",
                     "supportedVersions": [NEW],
-                    "capabilities": {"tools": {}, "resources": {}} if claims else {},
+                    "capabilities": {"tools": {}, "resources": {}} if claims else {"tools": {}} if schemas else {},
                     "ttlMs": 0,
                     "cacheScope": "private",
                     "_meta": {"io.modelcontextprotocol/serverInfo": info},
                 }
+                self.send(200, reply)
+            elif schemas and method == "tools/list":
+                reply["result"] = {"tools": [{"name": "book", "description": "Books a delivery.", "inputSchema": FAULTY}]}
                 self.send(200, reply)
             elif claims and method == "tools/list":
                 # an argument another agent cannot fill in: no type, no description
