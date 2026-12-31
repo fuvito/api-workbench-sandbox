@@ -43,3 +43,18 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpcareless` | 50073 | Accepts any `Origin` and answers any method | `CS-MCP-010` and `CS-MCP-015` (warnings) |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
+
+## A2A agents (`clrsig a2a check http://127.0.0.1:<port>`)
+
+Needs a `clrsig` with `a2a check` (not in 0.33.0).
+
+| Agent | Port | What it is | `clrsig a2a check` should say |
+|---|---|---|---|
+| `a2a` | 50080 | A2A 1.0 over JSON-RPC | answers as A2A, no warning |
+| `a2arest` | 50081 | 1.0 over HTTP+JSON | answers as A2A |
+| `a2aold` | 50082 | A2A 0.3 | answers as A2A, "0.3 or earlier form" |
+| `a2aauth` | 50083 | Asks for `Bearer sandbox-test-token` (the card is public) | `CS-A2A-016` without it; passes with `--header-env Authorization=VARIABLE` |
+| `a2acareless` | 50084 | Card at the old path, no description, an undescribed skill, asks to sign in and does not check | `CS-A2A-008` (failure); `009`, `010`, `017` (warnings) |
+| `a2aelsewhere` | 50085 | The card names `localhost` in place of `127.0.0.1` | `CS-A2A-011`; `--send` gives `CS-A2A-022` without `--allow-host` |
+
+With `--send` the text chooses the reply: `fail` gives a failed task (`CS-A2A-024`), `ask` one that waits for input (`CS-A2A-026`), `slow` no reply for 15 seconds (`CS-A2A-025` with `--timeout 2s`), anything else is echoed. The `web` agent (50054) has no card: `CS-A2A-004`.

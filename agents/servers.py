@@ -11,7 +11,7 @@ from pathlib import Path
 import grpc
 from grpc_reflection.v1alpha import reflection
 
-from agents import behaviours, certs, mcp
+from agents import a2a, behaviours, certs, mcp
 
 HOST = "127.0.0.1"
 PROTO = "agents/echo.proto"
@@ -155,6 +155,13 @@ def _mcp(**faults):
     return start
 
 
+def _a2a(**kind):
+    def start(port: int) -> Agent:
+        return Agent(*a2a.serve(port, **kind))
+
+    return start
+
+
 AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "good": (good, 50051),
     "tls": (tls, 50052),
@@ -170,4 +177,10 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "mcpold": (_mcp(old=True), 50071),
     "mcpauth": (_mcp(token=True), 50072),
     "mcpcareless": (_mcp(careless=True), 50073),
+    "a2a": (_a2a(), 50080),
+    "a2arest": (_a2a(rest=True), 50081),
+    "a2aold": (_a2a(old=True), 50082),
+    "a2aauth": (_a2a(token=True), 50083),
+    "a2acareless": (_a2a(careless=True), 50084),
+    "a2aelsewhere": (_a2a(elsewhere=True), 50085),
 }
