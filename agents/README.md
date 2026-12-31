@@ -14,5 +14,15 @@ uv run --group agents python -m agents good     # one
 | `expiring` | 50053 | Certificate valid for 5 days | `CS-GRPC-006` (warning) with `--ca-cert agents/certs/expiring-ca.pem` |
 | `web` | 50054 | A plain web server | `CS-GRPC-004` with `--plaintext` |
 | `silent` | 50055 | Accepts and never answers | `CS-GRPC-005` with `--plaintext --timeout 2s` |
+| `noreflect` | 50056 | The echo agent without server reflection | `CS-GRPC-009`, not a failure |
+
+The agents with reflection offer the older `v1alpha` version only (that is what Python's library has).
+
+## Contracts
+
+| File | Give it to `good` with `--plaintext --proto` | `clrsig grpc` should say |
+|---|---|---|
+| `agents/echo.proto` | what the agents really serve | the server has everything |
+| `agents/contracts/echo-expected.proto` | expects more than the agent serves | `CS-GRPC-011` (a method is missing), `CS-GRPC-012` (a field of another type, a field missing) |
 
 A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at each start and are not committed.

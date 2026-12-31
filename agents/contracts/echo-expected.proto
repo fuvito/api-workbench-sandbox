@@ -1,0 +1,18 @@
+// What a client might expect of the echo agent, and does not get: used to show the differences.
+syntax = "proto3";
+
+package sandbox.echo.v1;
+
+service EchoAgent {
+  rpc Echo(EchoRequest) returns (EchoReply);
+  rpc Shout(EchoRequest) returns (EchoReply);
+}
+
+message EchoRequest {
+  string text = 1;
+  int32 repeat = 2;
+}
+
+message EchoReply {
+  bytes text = 1;
+}

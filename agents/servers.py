@@ -24,7 +24,9 @@ class Agent:
     ca_file: Path | None = None
 
 
-def _echo_server(port: int, credentials: grpc.ServerCredentials | None) -> tuple[grpc.Server, int]:
+def _echo_server(
+    port: int, credentials: grpc.ServerCredentials | None, reflect: bool = True
+) -> tuple[grpc.Server, int]:
     messages, services = grpc.protos_and_services(PROTO)
 
     class Echo(services.EchoAgentServicer):
@@ -33,8 +35,9 @@ def _echo_server(port: int, credentials: grpc.ServerCredentials | None) -> tuple
 
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
     services.add_EchoAgentServicer_to_server(Echo(), server)
-    service = messages.DESCRIPTOR.services_by_name["EchoAgent"].full_name
-    reflection.enable_server_reflection((service, reflection.SERVICE_NAME), server)
+    if reflect:
+        service = messages.DESCRIPTOR.services_by_name["EchoAgent"].full_name
+        reflection.enable_server_reflection((service, reflection.SERVICE_NAME), server)
     address = f"{HOST}:{port}"
     bound = server.add_secure_port(address, credentials) if credentials else server.add_insecure_port(address)
     server.start()
@@ -43,6 +46,11 @@ def _echo_server(port: int, credentials: grpc.ServerCredentials | None) -> tuple
 
 def good(port: int) -> Agent:
     server, bound = _echo_server(port, None)
+    return Agent(bound, lambda: server.stop(None).wait())
+
+
+def noreflect(port: int) -> Agent:
+    server, bound = _echo_server(port, None, reflect=False)
     return Agent(bound, lambda: server.stop(None).wait())
 
 
@@ -114,4 +122,5 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "expiring": (expiring, 50053),
     "web": (web, 50054),
     "silent": (silent, 50055),
+    "noreflect": (noreflect, 50056),
 }
