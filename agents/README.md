@@ -15,6 +15,12 @@ uv run --group agents python -m agents good     # one
 | `web` | 50054 | A plain web server | `CS-GRPC-004` with `--plaintext` |
 | `silent` | 50055 | Accepts and never answers | `CS-GRPC-005` with `--plaintext --timeout 2s` |
 | `noreflect` | 50056 | The echo agent without server reflection | `CS-GRPC-009`, not a failure |
+| `errors` | 50057 | Answers with the status the request's text names | `CS-GRPC-016` with `--call … --data '{"text":"NOT_FOUND"}'` |
+| `slow` | 50058 | Replies after 15 seconds | `CS-GRPC-017` with `--call … --timeout 2s` |
+| `auth` | 50060 | Asks for `Bearer sandbox-test-token`, for reflection too | `CS-GRPC-009` and `015` without it; passes with `--metadata-env authorization=VARIABLE` |
+| `wrongreply` | 50061 | Replies with bytes echo.proto does not describe | `CS-GRPC-019`; `CS-GRPC-018` with `--data '{"text":"broken"}'` |
+
+The call is `--call sandbox.echo.v1.EchoAgent/Echo`. Port 50059 is left closed on purpose.
 
 The agents with reflection offer the older `v1alpha` version only (that is what Python's library has).
 

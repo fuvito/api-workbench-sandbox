@@ -11,7 +11,7 @@ from pathlib import Path
 import grpc
 from grpc_reflection.v1alpha import reflection
 
-from agents import certs
+from agents import behaviours, certs
 
 HOST = "127.0.0.1"
 PROTO = "agents/echo.proto"
@@ -52,6 +52,38 @@ def good(port: int) -> Agent:
 def noreflect(port: int) -> Agent:
     server, bound = _echo_server(port, None, reflect=False)
     return Agent(bound, lambda: server.stop(None).wait())
+
+
+def _behaving(port: int, add, interceptors=()) -> Agent:
+    server = grpc.server(futures.ThreadPoolExecutor(max_workers=4), interceptors=interceptors)
+    messages, _ = grpc.protos_and_services(PROTO)
+    add(server, messages)
+    bound = server.add_insecure_port(f"{HOST}:{port}")
+    server.start()
+    return Agent(bound, lambda: server.stop(None).wait())
+
+
+def errors(port: int) -> Agent:
+    return _behaving(port, lambda s, m: behaviours.add_echo(s, m, behaviours.status_from_text(m)))
+
+
+def slow(port: int) -> Agent:
+    return _behaving(port, lambda s, m: behaviours.add_echo(s, m, behaviours.slow(m)))
+
+
+def auth(port: int) -> Agent:
+    def echo(messages):
+        return lambda request, context: messages.EchoReply(text=request.text)
+
+    return _behaving(
+        port, lambda s, m: behaviours.add_echo(s, m, echo(m)), interceptors=(behaviours.RequireToken(),)
+    )
+
+
+def wrongreply(port: int) -> Agent:
+    return _behaving(
+        port, lambda s, m: behaviours.add_echo(s, m, behaviours.wrong_reply, reply_as_bytes=True)
+    )
 
 
 def _tls(port: int, name: str, days: int) -> Agent:
@@ -123,4 +155,8 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "web": (web, 50054),
     "silent": (silent, 50055),
     "noreflect": (noreflect, 50056),
+    "errors": (errors, 50057),
+    "slow": (slow, 50058),
+    "auth": (auth, 50060),
+    "wrongreply": (wrongreply, 50061),
 }
