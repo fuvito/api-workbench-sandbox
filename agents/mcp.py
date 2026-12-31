@@ -1,0 +1,86 @@
+"""MCP agents over Streamable HTTP, written by hand so that each can be wrong in one chosen way."""
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+TOKEN = "sandbox-test-token"  # public test value
+NEW = "2026-07-28"
+OLD = "2025-11-25"
+
+
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def send(self, status, body=None, headers=()):
+            data = b"" if body is None else json.dumps(body).encode()
+            if old and body is not None:
+                data = b"event: message\ndata: " + data + b"\n\n"
+            self.send_response(status)
+            for name, value in headers:
+                self.send_header(name, value)
+            if data:
+                self.send_header("Content-Type", "text/event-stream" if old else "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def allowed(self):
+            if self.headers.get("Origin") and not careless:
+                self.send(403)
+                return False
+            if token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
+                metadata = f"http://127.0.0.1:{self.server.server_port}/.well-known/oauth-protected-resource"
+                self.send(401, headers=[("WWW-Authenticate", f'Bearer resource_metadata="{metadata}"')])
+                return False
+            return True
+
+        def do_GET(self):
+            self.send(405)
+
+        def do_DELETE(self):
+            self.send(200)
+
+        def do_POST(self):
+            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if not self.allowed():
+                return
+            if "id" not in request:
+                self.send(202)
+                return
+            reply = {"jsonrpc": "2.0", "id": request["id"]}
+            method = request["method"]
+            info = {"name": "sandbox-mcp", "version": "1"}
+            if old and method == "initialize":
+                reply["result"] = {"protocolVersion": OLD, "capabilities": {}, "serverInfo": info}
+                self.send(200, reply, [("Mcp-Session-Id", "sandbox-session")])
+            elif not old and method == "server/discover":
+                reply["result"] = {
+                    "resultType": "complete",
+                    "supportedVersions": [NEW],
+                    "capabilities": {},
+                    "ttlMs": 0,
+                    "cacheScope": "private",
+                    "_meta": {"io.modelcontextprotocol/serverInfo": info},
+                }
+                self.send(200, reply)
+            elif careless:
+                reply["result"] = {}
+                self.send(200, reply)
+            elif old and method == "server/discover":
+                reply["error"] = {"code": -32600, "message": "no session"}
+                self.send(400, reply)
+            else:
+                reply["error"] = {"code": -32601, "message": "method not found", "data": method}
+                self.send(200 if old else 404, reply)
+
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def stop():
+        server.shutdown()
+        server.server_close()
+
+    return server.server_port, stop

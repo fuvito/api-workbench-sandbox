@@ -11,7 +11,7 @@ from pathlib import Path
 import grpc
 from grpc_reflection.v1alpha import reflection
 
-from agents import behaviours, certs
+from agents import behaviours, certs, mcp
 
 HOST = "127.0.0.1"
 PROTO = "agents/echo.proto"
@@ -148,6 +148,13 @@ def silent(port: int) -> Agent:
     return Agent(listener.getsockname()[1], stop)
 
 
+def _mcp(**faults):
+    def start(port: int) -> Agent:
+        return Agent(*mcp.serve(port, **faults))
+
+    return start
+
+
 AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "good": (good, 50051),
     "tls": (tls, 50052),
@@ -159,4 +166,8 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "slow": (slow, 50058),
     "auth": (auth, 50060),
     "wrongreply": (wrongreply, 50061),
+    "mcp": (_mcp(), 50070),
+    "mcpold": (_mcp(old=True), 50071),
+    "mcpauth": (_mcp(token=True), 50072),
+    "mcpcareless": (_mcp(careless=True), 50073),
 }

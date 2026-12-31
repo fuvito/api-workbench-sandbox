@@ -32,3 +32,14 @@ The agents with reflection offer the older `v1alpha` version only (that is what 
 | `agents/contracts/echo-expected.proto` | expects more than the agent serves | `CS-GRPC-011` (a method is missing), `CS-GRPC-012` (a field of another type, a field missing) |
 
 A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at each start and are not committed.
+
+## MCP agents (`clrsig mcp check http://127.0.0.1:<port>/mcp`)
+
+| Agent | Port | What it is | `clrsig mcp check` should say |
+|---|---|---|---|
+| `mcp` | 50070 | MCP `2026-07-28` | answers as MCP, no warning |
+| `mcpold` | 50071 | The `initialize` handshake, a session, answers as an event stream | answers as MCP, "not 2026-07-28" |
+| `mcpauth` | 50072 | Asks for `Bearer sandbox-test-token` | `CS-MCP-014` without it; passes with `--header-env Authorization=VARIABLE` |
+| `mcpcareless` | 50073 | Accepts any `Origin` and answers any method | `CS-MCP-010` and `CS-MCP-015` (warnings) |
+
+The `web` agent (50054) is not MCP: `CS-MCP-004`.
