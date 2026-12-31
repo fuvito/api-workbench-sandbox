@@ -11,7 +11,7 @@ from pathlib import Path
 import grpc
 from grpc_reflection.v1alpha import reflection
 
-from agents import a2a, behaviours, certs, mcp
+from agents import a2a, behaviours, certs, mcp, web as endpoints
 
 HOST = "127.0.0.1"
 PROTO = "agents/echo.proto"
@@ -162,6 +162,20 @@ def _a2a(**kind):
     return start
 
 
+def _rest(**kind):
+    def start(port: int) -> Agent:
+        return Agent(*endpoints.rest(port, **kind))
+
+    return start
+
+
+def _websocket(**kind):
+    def start(port: int) -> Agent:
+        return Agent(*endpoints.websocket(port, **kind))
+
+    return start
+
+
 AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "good": (good, 50051),
     "tls": (tls, 50052),
@@ -185,4 +199,10 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "a2acareless": (_a2a(careless=True), 50084),
     "a2aelsewhere": (_a2a(elsewhere=True), 50085),
     "a2aclaims": (_a2a(claims=True), 50086),
+    "rest": (_rest(), 50090),
+    "restcareless": (_rest(careless=True), 50091),
+    "restauth": (_rest(token=True), 50092),
+    "ws": (_websocket(), 50095),
+    "wscareless": (_websocket(careless=True), 50096),
+    "wsauth": (_websocket(token=True), 50097),
 }

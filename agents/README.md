@@ -59,4 +59,15 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `a2aelsewhere` | 50085 | The card names `localhost` in place of `127.0.0.1` | `CS-A2A-011`; `--send` gives `CS-A2A-022` without `--allow-host` |
 | `a2aclaims` | 50086 | Claims streaming, push notifications and an extended card; only push notifications is true | `CS-DISC-001` |
 
+## REST and WebSocket
+
+| Agent | Port | What it is | `clrsig rest check` or `ws check` should say |
+|---|---|---|---|
+| `rest` | 50090 | JSON API at `/api` with a spec at `/openapi.json` | only `CS-REST-007` (not encrypted) |
+| `restcareless` | 50091 | The same page for every path, with a version header | `CS-REST-012`, `014`, `015` |
+| `restauth` | 50092 | Asks for `Bearer sandbox-test-token` | `CS-REST-011` with a wrong token |
+| `ws` | 50095 | Echoes text, refuses foreign web pages | only `CS-WS-007` (not encrypted) |
+| `wscareless` | 50096 | Accepts any web page and answers no ping | `CS-WS-010` and `CS-WS-012` |
+| `wsauth` | 50097 | Asks for `Bearer sandbox-test-token` | `CS-WS-011` without it |
+
 With `--send` the text chooses the reply: `fail` gives a failed task (`CS-A2A-024`), `ask` one that waits for input (`CS-A2A-026`), `slow` no reply for 15 seconds (`CS-A2A-025` with `--timeout 2s`), anything else is echoed. The `web` agent (50054) has no card: `CS-A2A-004`.
