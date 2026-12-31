@@ -12,6 +12,12 @@ dependencies = [
 ]
 
 [dependency-groups]
+agents = [
+    "cryptography>=51.0.1",
+    "grpcio>=1.86.1",
+    "grpcio-reflection>=1.86.1",
+    "grpcio-tools>=1.86.1",
+]
 dev = [
     "pytest",
     "pytest-asyncio",

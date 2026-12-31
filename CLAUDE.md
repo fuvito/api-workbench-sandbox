@@ -36,6 +36,10 @@ Read `docs/PRD.md` and `docs/TASKLIST.md` before making substantial changes. The
 10. Local behavior is the primary baseline; Cloud Run is a later deployment target.
 11. Besides the three families, the same process serves two **spec-only targets** for Agent Readiness (owner decision, 2026-12-18): `/agent-ready` and `/agent-poor`, each with `/health` and `/openapi.yaml` only. They are not API families: no operation, no store, no reset, no `__admin` route. `clrsig agent-readiness` reads a spec and sends no request. Their expectations (`expectations/agent-readiness.yaml`) need clrsig v0.29.0 or later.
 
+## Test agents (`agents/`)
+
+Targets for ClearSignal's Agent Interoperability checks (owner decision, 2026-12-30), beside the REST program and not part of it: invariants 1 to 4 do not apply to them. One agent per use case, each on its own port, **listening on `127.0.0.1` only**, started with `uv run --group agents python -m agents`. Their dependencies are in the `agents` group, so the container image does not get them. No committed keys. See `agents/README.md`.
+
 ## ClearSignal problems are not worked around here
 
 - Never shape specs, fixtures, environments or handlers to dodge a `clrsig` bug or limitation. ClearSignal must handle valid OpenAPI and valid servers.

@@ -1,0 +1,117 @@
+"""One function per agent. Each listens on 127.0.0.1 only and returns what stops it."""
+
+import socket
+import threading
+from collections.abc import Callable
+from concurrent import futures
+from dataclasses import dataclass
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import grpc
+from grpc_reflection.v1alpha import reflection
+
+from agents import certs
+
+HOST = "127.0.0.1"
+PROTO = "agents/echo.proto"
+
+
+@dataclass
+class Agent:
+    port: int
+    stop: Callable[[], None]
+    ca_file: Path | None = None
+
+
+def _echo_server(port: int, credentials: grpc.ServerCredentials | None) -> tuple[grpc.Server, int]:
+    messages, services = grpc.protos_and_services(PROTO)
+
+    class Echo(services.EchoAgentServicer):
+        def Echo(self, request, context):
+            return messages.EchoReply(text=request.text)
+
+    server = grpc.server(futures.ThreadPoolExecutor(max_workers=4))
+    services.add_EchoAgentServicer_to_server(Echo(), server)
+    service = messages.DESCRIPTOR.services_by_name["EchoAgent"].full_name
+    reflection.enable_server_reflection((service, reflection.SERVICE_NAME), server)
+    address = f"{HOST}:{port}"
+    bound = server.add_secure_port(address, credentials) if credentials else server.add_insecure_port(address)
+    server.start()
+    return server, bound
+
+
+def good(port: int) -> Agent:
+    server, bound = _echo_server(port, None)
+    return Agent(bound, lambda: server.stop(None).wait())
+
+
+def _tls(port: int, name: str, days: int) -> Agent:
+    key, certificate, ca_file = certs.self_signed(name, days)
+    server, bound = _echo_server(port, grpc.ssl_server_credentials([(key, certificate)]))
+    return Agent(bound, lambda: server.stop(None).wait(), ca_file)
+
+
+def tls(port: int) -> Agent:
+    return _tls(port, "tls", 365)
+
+
+def expiring(port: int) -> Agent:
+    return _tls(port, "expiring", 5)
+
+
+def web(port: int) -> Agent:
+    """A plain web server where a gRPC agent was expected."""
+
+    class NotFound(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_error(404)
+
+        do_POST = do_GET
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer((HOST, port), NotFound)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def stop() -> None:
+        server.shutdown()
+        server.server_close()
+
+    return Agent(server.server_address[1], stop)
+
+
+def silent(port: int) -> Agent:
+    """Accepts connections and never answers."""
+    listener = socket.create_server((HOST, port))
+    held: list[socket.socket] = []
+
+    def accept() -> None:
+        while True:
+            try:
+                connection, _ = listener.accept()
+            except OSError:
+                return
+            held.append(connection)
+            # keep a bounded number open
+            while len(held) > 32:
+                held.pop(0).close()
+
+    threading.Thread(target=accept, daemon=True).start()
+
+    def stop() -> None:
+        listener.close()
+        for connection in held:
+            connection.close()
+
+    return Agent(listener.getsockname()[1], stop)
+
+
+AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
+    "good": (good, 50051),
+    "tls": (tls, 50052),
+    "expiring": (expiring, 50053),
+    "web": (web, 50054),
+    "silent": (silent, 50055),
+}

@@ -260,3 +260,6 @@ coverage.xml
 tmp/
 scratch/
 *.log
+
+# Certificates the test agents make at start-up
+agents/certs/
