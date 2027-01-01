@@ -65,6 +65,7 @@ The message chooses the reply: `fail`, `ask`, `slow`, or `work`, a task that run
 | `a2aelsewhere` | 50085 | The card names `localhost` in place of `127.0.0.1` | `CS-A2A-011`; `--send` gives `CS-A2A-022` without `--allow-host` |
 | `a2aclaims` | 50086 | Claims streaming, push notifications and an extended card; only push notifications is true | `CS-DISC-001` |
 | `a2aloose` | 50087 | Cancels a task it never had, and takes a message it cannot read | `CS-LIFE-003`, `004` |
+| `a2agrpc` | 50088 | The card offers only a gRPC interface, which `clrsig a2a check` does not speak | `CS-A2A-013`, "could not check", exit code 1 |
 
 ## REST and WebSocket
 

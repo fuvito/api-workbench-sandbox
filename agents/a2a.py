@@ -10,7 +10,7 @@ TOKEN = "sandbox-test-token"  # public test value
 SLOW_SECONDS = 15
 
 
-def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False):
+def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False, grpc: bool = False):
     # the tasks started by the message "work", which run until they are cancelled
     tasks = {}
 
@@ -48,7 +48,7 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
             # "localhost" is the same program under another host name
             host = "localhost" if elsewhere else "127.0.0.1"
             url = f"http://{host}:{self.server.server_port}/a2a"
-            binding = "HTTP+JSON" if rest else "JSONRPC"
+            binding = "GRPC" if grpc else "HTTP+JSON" if rest else "JSONRPC"
             card = {
                 "name": "Sandbox orders agent",
                 "description": "Answers questions about made-up orders.",

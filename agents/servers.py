@@ -204,6 +204,7 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "a2aelsewhere": (_a2a(elsewhere=True), 50085),
     "a2aclaims": (_a2a(claims=True), 50086),
     "a2aloose": (_a2a(loose=True), 50087),
+    "a2agrpc": (_a2a(grpc=True), 50088),
     "rest": (_rest(), 50090),
     "restcareless": (_rest(careless=True), 50091),
     "restauth": (_rest(token=True), 50092),
