@@ -2,6 +2,7 @@
 
 import json
 import threading
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOKEN = "sandbox-test-token"  # public test value
@@ -42,7 +43,9 @@ def _call(name, arguments):
     return result
 
 
-def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False, lax: bool = False, calls: bool = False):
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False, lax: bool = False, calls: bool = False, sessions: bool = False):
+    open_sessions = set()
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -91,12 +94,22 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
             self.wfile.write(data)
 
         def do_DELETE(self):
+            open_sessions.discard(self.headers.get("Mcp-Session-Id"))
             self.send(200)
 
         def do_POST(self):
-            request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            try:
+                request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            except ValueError:
+                self.send(400, {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
+                return
             if not self.allowed():
                 return
+            # a session that was never given, or was closed, is gone; "sessions" serves it all the same
+            if old and not sessions and request["method"] not in ("initialize", "server/discover"):
+                if self.headers.get("Mcp-Session-Id") not in open_sessions:
+                    self.send(404)
+                    return
             if "id" not in request:
                 self.send(202)
                 return
@@ -105,7 +118,9 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
             info = {"name": "sandbox-mcp", "version": "1"}
             if old and method == "initialize":
                 reply["result"] = {"protocolVersion": OLD, "capabilities": {}, "serverInfo": info}
-                self.send(200, reply, [("Mcp-Session-Id", "sandbox-session")])
+                session = str(uuid.uuid4())
+                open_sessions.add(session)
+                self.send(200, reply, [("Mcp-Session-Id", session)])
             elif not old and method == "server/discover":
                 reply["result"] = {
                     "resultType": "complete",
@@ -115,6 +130,9 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
                     "cacheScope": "private",
                     "_meta": {"io.modelcontextprotocol/serverInfo": info},
                 }
+                self.send(200, reply)
+            elif old and method == "ping":
+                reply["result"] = {}
                 self.send(200, reply)
             elif calls and method == "tools/list":
                 reply["result"] = {"tools": ORDER_TOOLS}

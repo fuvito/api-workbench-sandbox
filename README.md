@@ -14,7 +14,7 @@ Environment variables: `PORT` (8080), `HOST` (127.0.0.1), `PUBLIC_BASE_URL`, `DR
 
 ## Run the test agents
 
-The test agents in `agents/` are targets for ClearSignal's Agent Interoperability checks (gRPC, MCP, A2A, REST and WebSocket). They are separate from the REST program above and run beside it, one port each (50051 to 50098), on `127.0.0.1` only. Run them in a second terminal:
+The test agents in `agents/` are targets for ClearSignal's Agent Interoperability checks (gRPC, MCP, A2A, REST and WebSocket). They are separate from the REST program above and run beside it, one port each (50051 to 50099), on `127.0.0.1` only. Run them in a second terminal:
 
 ```
 uv run --group agents python -m agents          # all of them

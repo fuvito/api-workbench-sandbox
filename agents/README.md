@@ -45,6 +45,7 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpschema` | 50075 | A tool with a wrong default, a broken reference, a date with no format and a number as identifier | `CS-SCHEMA-001`, `002`, `005`, `006` |
 | `mcplax` | 50076 | Accepts any token, and offers no PKCE | `CS-SEC-001`, `003` |
 | `mcpcalls` | 50077 | Tools to call: `find_order` behaves, `find_sloppy` accepts anything and answers with another type, `cancel_order` is not marked read-only | `CS-CALL-002`, `004` for `find_sloppy` |
+| `mcpsessions` | 50078 | The older handshake, and serves any session ID, also a closed one | `CS-LIFE-001`, `002` |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
@@ -61,6 +62,7 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `a2acareless` | 50084 | Card at the old path, no description, an undescribed skill, asks to sign in and does not check | `CS-A2A-008` (failure); `009`, `010`, `017` (warnings) |
 | `a2aelsewhere` | 50085 | The card names `localhost` in place of `127.0.0.1` | `CS-A2A-011`; `--send` gives `CS-A2A-022` without `--allow-host` |
 | `a2aclaims` | 50086 | Claims streaming, push notifications and an extended card; only push notifications is true | `CS-DISC-001` |
+| `a2aloose` | 50087 | Cancels a task it never had, and takes a message it cannot read | `CS-LIFE-003`, `004` |
 
 ## REST and WebSocket
 
@@ -75,5 +77,6 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `wscareless` | 50096 | Accepts any web page and answers no ping | `CS-WS-010` and `CS-WS-012` |
 | `wsauth` | 50097 | Asks for `Bearer sandbox-test-token` | `CS-WS-011` without it |
 | `wslax` | 50098 | Accepts any token | `CS-SEC-001` |
+| `wsloose` | 50099 | Passes over a frame of no defined type | `CS-LIFE-004` |
 
 With `--send` the text chooses the reply: `fail` gives a failed task (`CS-A2A-024`), `ask` one that waits for input (`CS-A2A-026`), `slow` no reply for 15 seconds (`CS-A2A-025` with `--timeout 2s`), anything else is echoed. The `web` agent (50054) has no card: `CS-A2A-004`.

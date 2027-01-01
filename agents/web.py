@@ -89,7 +89,7 @@ def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool
     return _start(Handler)(port)
 
 
-def websocket(port: int, *, token: bool = False, careless: bool = False, lax: bool = False):
+def websocket(port: int, *, token: bool = False, careless: bool = False, lax: bool = False, loose: bool = False):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -144,6 +144,11 @@ def websocket(port: int, *, token: bool = False, careless: bool = False, lax: bo
                     raise ValueError("too long")
                 mask = self.read(4)
                 payload = bytes(b ^ mask[i % 4] for i, b in enumerate(self.read(size)))
+                if op == 0x3:
+                    # a frame of no defined type ends the connection; "loose" passes it over
+                    if loose:
+                        continue
+                    return
                 if op == 0x9 and careless:
                     continue
                 head = bytes([0x80 | (0xA if op == 0x9 else op)])

@@ -9,7 +9,7 @@ TOKEN = "sandbox-test-token"  # public test value
 SLOW_SECONDS = 15
 
 
-def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False):
+def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -70,7 +70,12 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 self.send(404)
 
         def do_POST(self):
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            try:
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            except ValueError:
+                # "loose" takes a message it cannot read
+                self.send(200 if loose else 400, {} if loose else {"error": "not JSON"})
+                return
             if not self.allowed():
                 return
             # 1.0 asks for the version on every request; 0.3 had no such header
@@ -80,6 +85,11 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
             if rest:
                 if self.path == "/a2a/message:send":
                     self.send(200, result(body["message"]))
+                elif self.path.startswith("/a2a/tasks/") and self.path.endswith(":cancel"):
+                    if loose:
+                        self.send(200, {})
+                    else:
+                        self.send(404, {"code": 404, "status": "NOT_FOUND", "message": "Task not found", "details": [error_info()]})
                 else:
                     self.send(404)
                 return
@@ -88,6 +98,11 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 reply["result"] = result(body["params"]["message"])
             elif body["method"] == ("tasks/get" if old else "GetTask"):
                 reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
+            elif body["method"] == ("tasks/cancel" if old else "CancelTask"):
+                if loose:
+                    reply["result"] = {}
+                else:
+                    reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
             elif claims and body["method"] == "SubscribeToTask":
                 # it claims streaming and has none
                 reply["error"] = {"code": -32004, "message": "Unsupported operation"}
