@@ -193,6 +193,7 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "mcpcareless": (_mcp(careless=True), 50073),
     "mcpclaims": (_mcp(claims=True), 50074),
     "mcpschema": (_mcp(schemas=True), 50075),
+    "mcpcalls": (_mcp(calls=True), 50077),
     "mcplax": (_mcp(token=True, lax=True), 50076),
     "a2a": (_a2a(), 50080),
     "a2arest": (_a2a(rest=True), 50081),

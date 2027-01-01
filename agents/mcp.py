@@ -21,7 +21,28 @@ FAULTY = {
 }
 
 
-def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False, lax: bool = False):
+_ID = {"type": "object", "required": ["id"], "properties": {"id": {"type": "string", "description": "The order."}}}
+_TOTAL = {"type": "object", "properties": {"total": {"type": "number"}}}
+
+ORDER_TOOLS = [
+    {"name": "find_order", "description": "Finds an order.", "inputSchema": _ID, "annotations": {"readOnlyHint": True}},
+    # takes anything, and answers with another type than it declares
+    {"name": "find_sloppy", "description": "Finds an order.", "inputSchema": _ID, "outputSchema": _TOTAL, "annotations": {"readOnlyHint": True}},
+    {"name": "cancel_order", "description": "Cancels an order.", "inputSchema": _ID},
+]
+
+
+def _call(name, arguments):
+    """Nothing is changed by any of these."""
+    if name != "find_sloppy" and not isinstance(arguments.get("id"), str):
+        return {"resultType": "complete", "isError": True, "content": [{"type": "text", "text": "id is required, as text"}]}
+    result = {"resultType": "complete", "content": [{"type": "text", "text": "order shipped"}]}
+    if name == "find_sloppy":
+        result["structuredContent"] = {"total": "ten"}
+    return result
+
+
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False, lax: bool = False, calls: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -89,11 +110,17 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
                 reply["result"] = {
                     "resultType": "complete",
                     "supportedVersions": [NEW],
-                    "capabilities": {"tools": {}, "resources": {}} if claims else {"tools": {}} if schemas else {},
+                    "capabilities": {"tools": {}, "resources": {}} if claims else {"tools": {}} if schemas or calls else {},
                     "ttlMs": 0,
                     "cacheScope": "private",
                     "_meta": {"io.modelcontextprotocol/serverInfo": info},
                 }
+                self.send(200, reply)
+            elif calls and method == "tools/list":
+                reply["result"] = {"tools": ORDER_TOOLS}
+                self.send(200, reply)
+            elif calls and method == "tools/call":
+                reply["result"] = _call(request["params"]["name"], request["params"].get("arguments", {}))
                 self.send(200, reply)
             elif schemas and method == "tools/list":
                 reply["result"] = {"tools": [{"name": "book", "description": "Books a delivery.", "inputSchema": FAULTY}]}

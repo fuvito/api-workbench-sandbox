@@ -44,6 +44,7 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpclaims` | 50074 | Declares tools and resources, has no resource list, lists an undeclared prompt, and a tool argument with no type | `CS-MCP-016` (tools hold, resources do not), `CS-DISC-002` and `CS-DISC-003` |
 | `mcpschema` | 50075 | A tool with a wrong default, a broken reference, a date with no format and a number as identifier | `CS-SCHEMA-001`, `002`, `005`, `006` |
 | `mcplax` | 50076 | Accepts any token, and offers no PKCE | `CS-SEC-001`, `003` |
+| `mcpcalls` | 50077 | Tools to call: `find_order` behaves, `find_sloppy` accepts anything and answers with another type, `cancel_order` is not marked read-only | `CS-CALL-002`, `004` for `find_sloppy` |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
