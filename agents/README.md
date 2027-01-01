@@ -29,7 +29,7 @@ The agents with reflection offer the older `v1alpha` version only (that is what 
 | File | Give it to `good` with `--plaintext --proto` | `clrsig grpc` should say |
 |---|---|---|
 | `agents/echo.proto` | what the agents really serve | the server has everything |
-| `agents/contracts/echo-expected.proto` | expects more than the agent serves | `CS-GRPC-011` (a method is missing), `CS-GRPC-012` (a field of another type, a field missing) |
+| `agents/contracts/echo-expected.proto` | expects more than the agent serves | `CS-GRPC-011` (a method is missing), `CS-GRPC-012` (a field missing), `CS-GRPC-022` (a field of another type that still reads; a warning) |
 
 A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at each start and are not committed.
 
