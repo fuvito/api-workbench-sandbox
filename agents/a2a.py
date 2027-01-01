@@ -3,6 +3,7 @@
 import json
 import threading
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TOKEN = "sandbox-test-token"  # public test value
@@ -10,6 +11,24 @@ SLOW_SECONDS = 15
 
 
 def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False):
+    # the tasks started by the message "work", which run until they are cancelled
+    tasks = {}
+
+    def as_task(task_id, state):
+        word = state if old else "TASK_STATE_" + state.upper()
+        return {"id": task_id, "contextId": "context-1", "status": {"state": word}}
+
+    def cancel(task_id):
+        """The HTTP status and the A2A error code; no code when it was cancelled."""
+        state = tasks.get(task_id)
+        if state == "working":
+            # "loose" says it cancelled and finishes the work all the same
+            tasks[task_id] = "completed" if loose else "canceled"
+            return 200, None
+        if loose:
+            return 200, None
+        return (404, -32001) if state is None else (400, -32002)
+
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -64,7 +83,10 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
             if self.path == card_path:
                 self.send(200, self.card())
             elif rest and self.path.startswith("/a2a/tasks/"):
-                if self.allowed():
+                task_id = self.path.rsplit("/", 1)[1]
+                if task_id in tasks:
+                    self.send(200, as_task(task_id, tasks[task_id]))
+                elif self.allowed():
                     self.send(404, {"code": 404, "status": "NOT_FOUND", "message": "Task not found", "details": [error_info()]})
             else:
                 self.send(404)
@@ -86,8 +108,12 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 if self.path == "/a2a/message:send":
                     self.send(200, result(body["message"]))
                 elif self.path.startswith("/a2a/tasks/") and self.path.endswith(":cancel"):
-                    if loose:
-                        self.send(200, {})
+                    task_id = self.path[len("/a2a/tasks/") : -len(":cancel")]
+                    status, code = cancel(task_id)
+                    if code is None:
+                        self.send(200, as_task(task_id, "canceled"))
+                    elif code == -32002:
+                        self.send(status, {"code": status, "message": "Task cannot be cancelled", "details": [error_info("TASK_NOT_CANCELABLE")]})
                     else:
                         self.send(404, {"code": 404, "status": "NOT_FOUND", "message": "Task not found", "details": [error_info()]})
                 else:
@@ -96,13 +122,19 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
             reply = {"jsonrpc": "2.0", "id": body["id"]}
             if body["method"] == ("message/send" if old else "SendMessage"):
                 reply["result"] = result(body["params"]["message"])
+            elif body["method"] == ("tasks/get" if old else "GetTask") and body["params"]["id"] in tasks:
+                task_id = body["params"]["id"]
+                reply["result"] = as_task(task_id, tasks[task_id])
             elif body["method"] == ("tasks/get" if old else "GetTask"):
                 reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
             elif body["method"] == ("tasks/cancel" if old else "CancelTask"):
-                if loose:
-                    reply["result"] = {}
+                task_id = body["params"]["id"]
+                _, code = cancel(task_id)
+                if code is None:
+                    reply["result"] = as_task(task_id, "canceled")
                 else:
-                    reply["error"] = {"code": -32001, "message": "Task not found", "data": [error_info()]}
+                    message = "Task not found" if code == -32001 else "Task cannot be cancelled"
+                    reply["error"] = {"code": code, "message": message}
             elif claims and body["method"] == "SubscribeToTask":
                 # it claims streaming and has none
                 reply["error"] = {"code": -32004, "message": "Unsupported operation"}
@@ -115,8 +147,13 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
             self.send(200, reply)
 
     def result(message):
-        """The text of the message chooses the reply: fail, ask, slow, or anything else."""
+        """The text of the message chooses the reply: fail, ask, slow, work, or anything else."""
         text = message["parts"][0]["text"]
+        if text == "work":
+            task_id = str(uuid.uuid4())
+            tasks[task_id] = "working"
+            started = as_task(task_id, "working")
+            return {"kind": "task", **started} if old else {"task": started}
         if text == "slow":
             time.sleep(SLOW_SECONDS)
         state = {"fail": ("failed", "TASK_STATE_FAILED"), "ask": ("input-required", "TASK_STATE_INPUT_REQUIRED")}.get(text)
@@ -139,5 +176,5 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
     return server.server_port, stop
 
 
-def error_info():
-    return {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "TASK_NOT_FOUND", "domain": "a2a-protocol.org"}
+def error_info(reason="TASK_NOT_FOUND"):
+    return {"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": reason, "domain": "a2a-protocol.org"}

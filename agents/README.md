@@ -53,6 +53,8 @@ The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
 Needs a `clrsig` with `a2a check` (not in 0.33.0).
 
+The message chooses the reply: `fail`, `ask`, `slow`, or `work`, a task that runs until it is cancelled (`a2aloose` says it cancelled it and finishes it).
+
 | Agent | Port | What it is | `clrsig a2a check` should say |
 |---|---|---|---|
 | `a2a` | 50080 | A2A 1.0 over JSON-RPC | answers as A2A, no warning |
