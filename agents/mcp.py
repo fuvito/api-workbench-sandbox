@@ -21,7 +21,7 @@ FAULTY = {
 }
 
 
-def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False):
+def serve(port: int, *, old: bool = False, token: bool = False, careless: bool = False, claims: bool = False, schemas: bool = False, lax: bool = False):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -43,14 +43,31 @@ def serve(port: int, *, old: bool = False, token: bool = False, careless: bool =
             if self.headers.get("Origin") and not careless:
                 self.send(403)
                 return False
-            if token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
+            got = self.headers.get("Authorization", "")
+            # a careless server looks for a token and never checks it
+            if token and (not got.startswith("Bearer ") if lax else got != f"Bearer {TOKEN}"):
                 metadata = f"http://127.0.0.1:{self.server.server_port}/.well-known/oauth-protected-resource"
                 self.send(401, headers=[("WWW-Authenticate", f'Bearer resource_metadata="{metadata}"')])
                 return False
             return True
 
         def do_GET(self):
-            self.send(405)
+            base = f"http://127.0.0.1:{self.server.server_port}"
+            if token and self.path == "/.well-known/oauth-protected-resource":
+                self.send_json({"resource": base, "authorization_servers": [base]})
+            elif token and self.path == "/.well-known/oauth-authorization-server":
+                methods = ["plain"] if lax else ["S256"]
+                self.send_json({"issuer": base, "code_challenge_methods_supported": methods})
+            else:
+                self.send(405)
+
+        def send_json(self, body):
+            data = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
 
         def do_DELETE(self):
             self.send(200)

@@ -31,6 +31,12 @@ FAULTY_SPEC = {
 }
 
 
+def _signed_in(headers, lax):
+    """lax looks for a token and never checks it."""
+    got = headers.get("Authorization", "")
+    return got.startswith("Bearer ") if lax else got == f"Bearer {TOKEN}"
+
+
 def _start(handler):
     def start(port: int):
         server = ThreadingHTTPServer(("127.0.0.1", port), handler)
@@ -46,7 +52,7 @@ def _start(handler):
     return start
 
 
-def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool = False):
+def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool = False, lax: bool = False):
     class Handler(BaseHTTPRequestHandler):
         # no version in the Server header, unless the agent is careless
         server_version = "sandbox/1.0.0" if careless else "sandbox"
@@ -71,7 +77,7 @@ def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool
         def do_GET(self):
             if careless:
                 self.send(200, b"<html><body>Orders</body></html>", "text/html")
-            elif token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
+            elif token and not _signed_in(self.headers, lax):
                 self.send(401, {"title": "Unauthorized"}, "application/problem+json", [("WWW-Authenticate", "Bearer")])
             elif self.path == "/openapi.json":
                 self.send(200, FAULTY_SPEC if faulty else SPEC)
@@ -83,7 +89,7 @@ def rest(port: int, *, token: bool = False, careless: bool = False, faulty: bool
     return _start(Handler)(port)
 
 
-def websocket(port: int, *, token: bool = False, careless: bool = False):
+def websocket(port: int, *, token: bool = False, careless: bool = False, lax: bool = False):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -104,7 +110,7 @@ def websocket(port: int, *, token: bool = False, careless: bool = False):
             if not key or self.headers.get("Upgrade", "").lower() != "websocket":
                 self.refuse(426, [("Upgrade", "websocket")])
                 return
-            if token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
+            if token and not _signed_in(self.headers, lax):
                 self.refuse(401, [("WWW-Authenticate", "Bearer")])
                 return
             if self.headers.get("Origin") and not careless:

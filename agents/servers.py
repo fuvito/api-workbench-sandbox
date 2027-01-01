@@ -193,6 +193,7 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "mcpcareless": (_mcp(careless=True), 50073),
     "mcpclaims": (_mcp(claims=True), 50074),
     "mcpschema": (_mcp(schemas=True), 50075),
+    "mcplax": (_mcp(token=True, lax=True), 50076),
     "a2a": (_a2a(), 50080),
     "a2arest": (_a2a(rest=True), 50081),
     "a2aold": (_a2a(old=True), 50082),
@@ -204,7 +205,9 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "restcareless": (_rest(careless=True), 50091),
     "restauth": (_rest(token=True), 50092),
     "restschema": (_rest(faulty=True), 50093),
+    "restlax": (_rest(token=True, lax=True), 50094),
     "ws": (_websocket(), 50095),
     "wscareless": (_websocket(careless=True), 50096),
     "wsauth": (_websocket(token=True), 50097),
+    "wslax": (_websocket(token=True, lax=True), 50098),
 }

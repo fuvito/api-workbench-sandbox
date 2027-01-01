@@ -43,6 +43,7 @@ A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at eac
 | `mcpcareless` | 50073 | Accepts any `Origin` and answers any method | `CS-MCP-010` and `CS-MCP-015` (warnings) |
 | `mcpclaims` | 50074 | Declares tools and resources, has no resource list, lists an undeclared prompt, and a tool argument with no type | `CS-MCP-016` (tools hold, resources do not), `CS-DISC-002` and `CS-DISC-003` |
 | `mcpschema` | 50075 | A tool with a wrong default, a broken reference, a date with no format and a number as identifier | `CS-SCHEMA-001`, `002`, `005`, `006` |
+| `mcplax` | 50076 | Accepts any token, and offers no PKCE | `CS-SEC-001`, `003` |
 
 The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
@@ -68,8 +69,10 @@ Needs a `clrsig` with `a2a check` (not in 0.33.0).
 | `restcareless` | 50091 | The same page for every path, with a version header | `CS-REST-012`, `014`, `015` |
 | `restauth` | 50092 | Asks for `Bearer sandbox-test-token` | `CS-REST-011` with a wrong token |
 | `restschema` | 50093 | A spec with a wrong default and a date with no format | `CS-SCHEMA-001`, `005`, `006` |
+| `restlax` | 50094 | Accepts any token | `CS-SEC-001` |
 | `ws` | 50095 | Echoes text, refuses foreign web pages | only `CS-WS-007` (not encrypted) |
 | `wscareless` | 50096 | Accepts any web page and answers no ping | `CS-WS-010` and `CS-WS-012` |
 | `wsauth` | 50097 | Asks for `Bearer sandbox-test-token` | `CS-WS-011` without it |
+| `wslax` | 50098 | Accepts any token | `CS-SEC-001` |
 
 With `--send` the text chooses the reply: `fail` gives a failed task (`CS-A2A-024`), `ask` one that waits for input (`CS-A2A-026`), `slow` no reply for 15 seconds (`CS-A2A-025` with `--timeout 2s`), anything else is echoed. The `web` agent (50054) has no card: `CS-A2A-004`.
