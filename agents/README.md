@@ -68,7 +68,7 @@ The `web` agent (50054) is not MCP: `CS-MCP-004`.
 
 ## A2A agents (`clrsig a2a check http://127.0.0.1:<port>`)
 
-Needs a `clrsig` with `a2a check` (not in 0.33.0).
+Needs `clrsig` 0.34.0 or later.
 
 The message chooses the reply: `fail`, `ask`, `slow`, or `work`, a task that runs until it is cancelled (`a2aloose` says it cancelled it and finishes it).
 

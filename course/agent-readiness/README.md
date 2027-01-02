@@ -11,4 +11,4 @@ folder.
 | `agent-readiness.yml` | An example GitHub workflow that runs the check |
 
 Agent Readiness reads a spec and sends no request, so the practice server does not have to be running.
-You need `clrsig` v0.33.0 or the app. The check is experimental.
+You need `clrsig` v0.34.0 or the app. The check is experimental.

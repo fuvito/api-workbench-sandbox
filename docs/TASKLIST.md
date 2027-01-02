@@ -605,3 +605,10 @@ A GET or HEAD now takes a path id from the spec's example when nothing else give
 
 - [x] Pin CI and the Action smoke test to `v0.33.0`.
 - [x] With the **released** Windows `clrsig` v0.33.0 (checksum verified) on the maintainer's computer, 2026-12-28, against the server run directly (not the container): `ok-31`, `ok-features`, `contract-fail`, `conform-fail`, `diff` and `agent-readiness` as expected; `ok` had the one change above.
+
+## ClearSignal v0.34.0
+
+The first release with Agent Interoperability.
+
+- [ ] Pin CI and the Action smoke test to `v0.34.0`.
+- [ ] CI on Linux with the released `v0.34.0` and the Action smoke test passed.
