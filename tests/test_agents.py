@@ -46,3 +46,30 @@ def test_a2a_agents_answer(name):
             assert reply.json()["error"]["code"] == -32001
     finally:
         agent.stop()
+
+
+@pytest.mark.parametrize("name, same", [("shipping", True), ("shippingnext", False)])
+def test_shipping_agent_books_a_repeated_message_once(name, same):
+    agent = AGENTS[name][0](0)
+    headers = {"A2A-Version": "1.0", "Authorization": "Bearer sandbox-test-token"}
+    message = {"messageId": "m1", "role": "ROLE_USER", "parts": [{"text": "book P-1001"}]}
+    body = {"jsonrpc": "2.0", "id": 1, "method": "SendMessage", "params": {"message": message}}
+    url = f"http://127.0.0.1:{agent.port}/a2a"
+    try:
+        first, second = (httpx.post(url, headers=headers, json=body).json()["result"] for _ in range(2))
+        assert (first == second) is same
+        assert httpx.post(url, headers={"A2A-Version": "1.0"}, json=body).status_code == 401
+    finally:
+        agent.stop()
+
+
+def test_order_agent_reads_pounds_as_kilograms(capsys, monkeypatch):
+    from agents import order_agent
+
+    agent = AGENTS["shipping"][0](0)
+    monkeypatch.setenv("AGENT_TOKEN", "Bearer sandbox-test-token")
+    try:
+        assert order_agent.main([f"http://127.0.0.1:{agent.port}", "P-1001"]) == 0
+    finally:
+        agent.stop()
+    assert "Weight 10 kg: heavy-parcel surcharge" in capsys.readouterr().out

@@ -10,7 +10,7 @@ TOKEN = "sandbox-test-token"  # public test value
 SLOW_SECONDS = 15
 
 
-def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False, grpc: bool = False):
+def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = False, careless: bool = False, elsewhere: bool = False, claims: bool = False, loose: bool = False, grpc: bool = False, about: dict | None = None, answer=None):
     # the tasks started by the message "work", which run until they are cancelled
     tasks = {}
 
@@ -62,6 +62,7 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
                 card.update(url=url, preferredTransport=binding, protocolVersion="0.3.0")
             else:
                 card["supportedInterfaces"] = [{"url": url, "protocolBinding": binding, "protocolVersion": "1.0"}]
+            card.update(about or {})
             if claims:
                 card["capabilities"] = {"streaming": True, "pushNotifications": True, "extendedAgentCard": True}
             if token or careless:
@@ -148,6 +149,8 @@ def serve(port: int, *, old: bool = False, rest: bool = False, token: bool = Fal
 
     def result(message):
         """The text of the message chooses the reply: fail, ask, slow, work, or anything else."""
+        if answer:
+            return answer(message)
         text = message["parts"][0]["text"]
         if text == "work":
             task_id = str(uuid.uuid4())

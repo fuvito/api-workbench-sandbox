@@ -11,7 +11,7 @@ from pathlib import Path
 import grpc
 from grpc_reflection.v1alpha import reflection
 
-from agents import a2a, behaviours, certs, mcp, web as endpoints
+from agents import a2a, behaviours, certs, mcp, shipping, web as endpoints
 
 HOST = "127.0.0.1"
 PROTO = "agents/echo.proto"
@@ -162,6 +162,13 @@ def _a2a(**kind):
     return start
 
 
+def _shipping(**kind):
+    def start(port: int) -> Agent:
+        return Agent(*shipping.serve(port, **kind))
+
+    return start
+
+
 def _rest(**kind):
     def start(port: int) -> Agent:
         return Agent(*endpoints.rest(port, **kind))
@@ -187,6 +194,8 @@ AGENTS: dict[str, tuple[Callable[[int], Agent], int]] = {
     "slow": (slow, 50058),
     "auth": (auth, 50060),
     "wrongreply": (wrongreply, 50061),
+    "shipping": (_shipping(), 50062),
+    "shippingnext": (_shipping(forgets=True), 50063),
     "mcp": (_mcp(), 50070),
     "mcpold": (_mcp(old=True), 50071),
     "mcpauth": (_mcp(token=True), 50072),

@@ -33,6 +33,23 @@ The agents with reflection offer the older `v1alpha` version only (that is what 
 
 A closed port (any unused one) gives `CS-GRPC-002`. Certificates are made at each start and are not committed.
 
+## Two agents that work together (A2A)
+
+A **Shipping Agent** (A2A 1.0 over JSON-RPC, asks for `Bearer sandbox-test-token`) and an **Order Agent** that calls it. All parcels are made up.
+
+| Agent | Port | What it is |
+|---|---|---|
+| `shipping` | 50062 | Tracks a parcel and books a pickup; a repeated message gets the first booking |
+| `shippingnext` | 50063 | The same, but books again for a repeated message: `clrsig interop --agent … --calls` with `again: true` gives `CS-LIFE-008` |
+
+The message is text: `track P-1001`, `book P-1001`, `track P-9999` (no such parcel: a failed task) or `track P-SLOW` (no reply for 15 seconds).
+
+The parcel's `weight` is in **pounds**, and neither the card nor the reply says so. The Order Agent reads it as kilograms. Every protocol check passes; the fault is one of meaning.
+
+```bash
+AGENT_TOKEN="Bearer sandbox-test-token" uv run --group agents python -m agents.order_agent http://127.0.0.1:50062 P-1001
+```
+
 ## MCP agents (`clrsig mcp check http://127.0.0.1:<port>/mcp`)
 
 | Agent | Port | What it is | `clrsig mcp check` should say |
