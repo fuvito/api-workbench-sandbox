@@ -610,5 +610,5 @@ A GET or HEAD now takes a path id from the spec's example when nothing else give
 
 The first release with Agent Interoperability.
 
-- [ ] Pin CI and the Action smoke test to `v0.34.0`.
-- [ ] CI on Linux with the released `v0.34.0` and the Action smoke test passed.
+- [x] Pin CI and the Action smoke test to `v0.34.0`.
+- [x] CI on Linux with the released `v0.34.0` (run 53279185733) and the Action smoke test (run 53279188622) passed, 2027-01-02.
